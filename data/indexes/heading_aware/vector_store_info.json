@@ -1,0 +1,15 @@
+{
+  "backend": "faiss",
+  "index_type": "IndexFlatIP",
+  "metric": "cosine_ip",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "dimension": 384,
+  "num_vectors": 8605,
+  "num_parents": 0,
+  "source_chunks_jsonl": "data/processed/chunks_heading_aware/chunks.jsonl",
+  "sizes_mb": {
+    "faiss_index_mb": 12.605,
+    "metadata_jsonl_mb": 25.361,
+    "parents_jsonl_mb": 0.0
+  }
+}

@@ -1,0 +1,29 @@
+# A2: Eksperimen Ablasi Metode Retrieval (1 variabel berubah per run)
+ablation_id: a2_retrieval
+variable_changed: retrieval_method
+base_retrieval_config: configs/retrieval_a2.yaml
+default_chunking_variant: heading_aware  # dapat dijalankan pada ketiga varian A1
+
+methods:
+  - name: A2-1_dense
+    method: dense
+    top_k: 10
+  - name: A2-2_bm25
+    method: bm25
+    top_k: 10
+  - name: A2-3_hybrid
+    method: hybrid
+    top_k: 10
+    rrf_k: 60
+  - name: A2-4_hybrid_rerank
+    method: hybrid_rerank
+    top_k: 10
+    candidate_pool_k: 30
+    rerank_top_n: 25
+
+metrics:
+  - passage_recall_at_5
+  - passage_recall_at_10
+  - ndcg_at_10
+  - mrr_at_10
+  - avg_query_latency_ms

@@ -1,0 +1,46 @@
+{
+  "updated_at": "2026-11-30T06:42:43+00:00",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "dimension": 384,
+  "vector_backend": "faiss (IndexFlatIP cosine)",
+  "keyword_backend": "BM25Okapi (rank_bm25)",
+  "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "indexes": {
+    "fixed": {
+      "index_dir": "data/indexes/fixed",
+      "num_vectors": 6531,
+      "num_parents": 0,
+      "faiss_index_mb": 9.567,
+      "metadata_jsonl_mb": 22.948,
+      "parents_jsonl_mb": 0.0,
+      "bm25_index_mb": 34.485,
+      "total_index_size_mb": 67.0,
+      "vector_build_seconds": 1147.12,
+      "bm25_build_seconds": 0.0
+    },
+    "heading_aware": {
+      "index_dir": "data/indexes/heading_aware",
+      "num_vectors": 8605,
+      "num_parents": 0,
+      "faiss_index_mb": 12.605,
+      "metadata_jsonl_mb": 25.361,
+      "parents_jsonl_mb": 0.0,
+      "bm25_index_mb": 36.097,
+      "total_index_size_mb": 74.063,
+      "vector_build_seconds": 1227.12,
+      "bm25_build_seconds": 0.0
+    },
+    "hierarchical": {
+      "index_dir": "data/indexes/hierarchical",
+      "num_vectors": 14711,
+      "num_parents": 3858,
+      "faiss_index_mb": 21.549,
+      "metadata_jsonl_mb": 33.442,
+      "parents_jsonl_mb": 21.464,
+      "bm25_index_mb": 68.092,
+      "total_index_size_mb": 144.547,
+      "vector_build_seconds": 2676.72,
+      "bm25_build_seconds": 0.0
+    }
+  }
+}

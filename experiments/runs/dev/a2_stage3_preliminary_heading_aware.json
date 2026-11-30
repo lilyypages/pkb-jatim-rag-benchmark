@@ -1,0 +1,38 @@
+{
+  "experiment": "A2_stage3_preliminary_verification",
+  "variant": "heading_aware",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "num_probe_queries": 15,
+  "note": "Verifikasi infrastruktur A2 pada 15 probe query PKB Jatim. Evaluasi resmi menggunakan dev.jsonl & test_locked.jsonl di Tahap 5-6.",
+  "methods": {
+    "dense": {
+      "passage_recall_at_5": 0.8,
+      "passage_recall_at_10": 0.8667,
+      "ndcg_at_10": 0.7245,
+      "mrr_at_10": 0.7289,
+      "avg_query_latency_ms": 36.83
+    },
+    "bm25": {
+      "passage_recall_at_5": 0.8667,
+      "passage_recall_at_10": 0.9333,
+      "ndcg_at_10": 0.834,
+      "mrr_at_10": 0.8429,
+      "avg_query_latency_ms": 94.22
+    },
+    "hybrid": {
+      "passage_recall_at_5": 0.9333,
+      "passage_recall_at_10": 0.9333,
+      "ndcg_at_10": 0.8613,
+      "mrr_at_10": 0.8556,
+      "avg_query_latency_ms": 110.46
+    },
+    "hybrid_rerank": {
+      "passage_recall_at_5": 0.8667,
+      "passage_recall_at_10": 0.8667,
+      "ndcg_at_10": 0.801,
+      "mrr_at_10": 0.78,
+      "avg_query_latency_ms": 4175.76
+    }
+  }
+}

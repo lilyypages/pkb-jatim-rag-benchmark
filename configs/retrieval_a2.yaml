@@ -1,0 +1,48 @@
+# Parameter Tahap 3 & Eksperimen A2: Dense, BM25, Hybrid, Hybrid+Rerank
+
+embedding:
+  model_name: intfloat/multilingual-e5-small
+  query_prefix: "query: "
+  passage_prefix: "passage: "
+  normalize_embeddings: true
+  max_seq_length: 512
+  batch_size: 64
+  device: auto  # auto -> cuda jika tersedia, else cpu
+
+vector_db:
+  backend: faiss
+  metric: cosine_ip  # IndexFlatIP dengan L2-normalized vectors (eksak & deterministik)
+
+reranker:
+  model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  max_length: 512
+  batch_size: 16
+  device: auto
+
+retrieval:
+  top_k: 10
+  candidate_pool_k: 30
+  rerank_top_n: 25
+  rrf_k: 60
+  dense_weight: 0.55
+  bm25_weight: 0.45
+
+methods:
+  - dense
+  - bm25
+  - hybrid
+  - hybrid_rerank
+
+variants:
+  fixed:
+    chunks_path: data/processed/chunks_fixed/chunks.jsonl
+    parents_path: null
+    index_dir: data/indexes/fixed
+  heading_aware:
+    chunks_path: data/processed/chunks_heading_aware/chunks.jsonl
+    parents_path: null
+    index_dir: data/indexes/heading_aware
+  hierarchical:
+    chunks_path: data/processed/chunks_hierarchical/chunks.jsonl
+    parents_path: data/processed/chunks_hierarchical/parents.jsonl
+    index_dir: data/indexes/hierarchical
