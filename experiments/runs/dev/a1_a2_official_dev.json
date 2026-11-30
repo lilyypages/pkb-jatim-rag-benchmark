@@ -1,0 +1,192 @@
+{
+  "split": "data/benchmark/splits/dev.jsonl",
+  "total_split_queries": 50,
+  "answerable_queries": 45,
+  "unanswerable_queries": 5,
+  "a1_chunking_under_hybrid": {
+    "fixed": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.5963,
+      "doc_recall_at_10": 0.6185,
+      "passage_recall_at_5": 0.4444,
+      "passage_recall_at_10": 0.4778,
+      "ndcg_at_10": 0.5245,
+      "mrr_at_10": 0.5154,
+      "avg_context_length_top5_tokens": 2279.9,
+      "avg_query_latency_ms": 75.69
+    },
+    "heading_aware": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.6,
+      "doc_recall_at_10": 0.6444,
+      "passage_recall_at_5": 0.4889,
+      "passage_recall_at_10": 0.5889,
+      "ndcg_at_10": 0.557,
+      "mrr_at_10": 0.5537,
+      "avg_context_length_top5_tokens": 1414.6,
+      "avg_query_latency_ms": 92.57
+    },
+    "hierarchical_child": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.5296,
+      "doc_recall_at_10": 0.5741,
+      "passage_recall_at_5": 0.4111,
+      "passage_recall_at_10": 0.4778,
+      "ndcg_at_10": 0.5129,
+      "mrr_at_10": 0.5152,
+      "avg_context_length_top5_tokens": 1114.1,
+      "avg_query_latency_ms": 144.28
+    },
+    "hierarchical_parent_expanded": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.5296,
+      "doc_recall_at_10": 0.5741,
+      "passage_recall_at_5": 0.4667,
+      "passage_recall_at_10": 0.5222,
+      "ndcg_at_10": 0.5129,
+      "mrr_at_10": 0.5152,
+      "avg_context_length_top5_tokens": 3570.7,
+      "avg_query_latency_ms": 145.05
+    }
+  },
+  "a2_retrieval_under_heading_aware": {
+    "dense": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.5778,
+      "doc_recall_at_10": 0.6111,
+      "passage_recall_at_5": 0.4667,
+      "passage_recall_at_10": 0.5556,
+      "ndcg_at_10": 0.509,
+      "mrr_at_10": 0.5015,
+      "avg_context_length_top5_tokens": 1203.1,
+      "avg_query_latency_ms": 21.08
+    },
+    "bm25": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.5222,
+      "doc_recall_at_10": 0.6,
+      "passage_recall_at_5": 0.4333,
+      "passage_recall_at_10": 0.5222,
+      "ndcg_at_10": 0.4992,
+      "mrr_at_10": 0.4865,
+      "avg_context_length_top5_tokens": 1898.8,
+      "avg_query_latency_ms": 50.01
+    },
+    "hybrid": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.6,
+      "doc_recall_at_10": 0.6444,
+      "passage_recall_at_5": 0.4889,
+      "passage_recall_at_10": 0.5889,
+      "ndcg_at_10": 0.557,
+      "mrr_at_10": 0.5537,
+      "avg_context_length_top5_tokens": 1414.6,
+      "avg_query_latency_ms": 91.72
+    },
+    "hybrid_rerank": {
+      "num_answerable_queries": 45,
+      "doc_recall_at_5": 0.6889,
+      "doc_recall_at_10": 0.7222,
+      "passage_recall_at_5": 0.5667,
+      "passage_recall_at_10": 0.6333,
+      "ndcg_at_10": 0.618,
+      "mrr_at_10": 0.6026,
+      "avg_context_length_top5_tokens": 1840.1,
+      "avg_query_latency_ms": 3888.61
+    }
+  },
+  "style_breakdown_dev": {
+    "formal": {
+      "dense": {
+        "num_answerable_queries": 27,
+        "doc_recall_at_5": 0.6667,
+        "doc_recall_at_10": 0.6667,
+        "passage_recall_at_5": 0.537,
+        "passage_recall_at_10": 0.6111,
+        "ndcg_at_10": 0.5743,
+        "mrr_at_10": 0.5784,
+        "avg_context_length_top5_tokens": 1124.1,
+        "avg_query_latency_ms": 27.08
+      },
+      "bm25": {
+        "num_answerable_queries": 27,
+        "doc_recall_at_5": 0.6481,
+        "doc_recall_at_10": 0.7407,
+        "passage_recall_at_5": 0.5926,
+        "passage_recall_at_10": 0.6667,
+        "ndcg_at_10": 0.6307,
+        "mrr_at_10": 0.6204,
+        "avg_context_length_top5_tokens": 1792.7,
+        "avg_query_latency_ms": 58.57
+      },
+      "hybrid": {
+        "num_answerable_queries": 27,
+        "doc_recall_at_5": 0.6667,
+        "doc_recall_at_10": 0.6852,
+        "passage_recall_at_5": 0.5741,
+        "passage_recall_at_10": 0.6481,
+        "ndcg_at_10": 0.5925,
+        "mrr_at_10": 0.5957,
+        "avg_context_length_top5_tokens": 1421.8,
+        "avg_query_latency_ms": 103.71
+      },
+      "hybrid_rerank": {
+        "num_answerable_queries": 27,
+        "doc_recall_at_5": 0.7593,
+        "doc_recall_at_10": 0.7963,
+        "passage_recall_at_5": 0.6481,
+        "passage_recall_at_10": 0.6852,
+        "ndcg_at_10": 0.7179,
+        "mrr_at_10": 0.7222,
+        "avg_context_length_top5_tokens": 1774.1,
+        "avg_query_latency_ms": 3993.31
+      }
+    },
+    "casual_non_detail": {
+      "dense": {
+        "num_answerable_queries": 18,
+        "doc_recall_at_5": 0.4444,
+        "doc_recall_at_10": 0.5278,
+        "passage_recall_at_5": 0.3611,
+        "passage_recall_at_10": 0.4722,
+        "ndcg_at_10": 0.4111,
+        "mrr_at_10": 0.3861,
+        "avg_context_length_top5_tokens": 1321.6,
+        "avg_query_latency_ms": 24.66
+      },
+      "bm25": {
+        "num_answerable_queries": 18,
+        "doc_recall_at_5": 0.3333,
+        "doc_recall_at_10": 0.3889,
+        "passage_recall_at_5": 0.1944,
+        "passage_recall_at_10": 0.3056,
+        "ndcg_at_10": 0.302,
+        "mrr_at_10": 0.2858,
+        "avg_context_length_top5_tokens": 2057.9,
+        "avg_query_latency_ms": 40.24
+      },
+      "hybrid": {
+        "num_answerable_queries": 18,
+        "doc_recall_at_5": 0.5,
+        "doc_recall_at_10": 0.5833,
+        "passage_recall_at_5": 0.3611,
+        "passage_recall_at_10": 0.5,
+        "ndcg_at_10": 0.5038,
+        "mrr_at_10": 0.4907,
+        "avg_context_length_top5_tokens": 1403.9,
+        "avg_query_latency_ms": 73.47
+      },
+      "hybrid_rerank": {
+        "num_answerable_queries": 18,
+        "doc_recall_at_5": 0.5833,
+        "doc_recall_at_10": 0.6111,
+        "passage_recall_at_5": 0.4444,
+        "passage_recall_at_10": 0.5556,
+        "ndcg_at_10": 0.4682,
+        "mrr_at_10": 0.4231,
+        "avg_context_length_top5_tokens": 1939.0,
+        "avg_query_latency_ms": 4192.04
+      }
+    }
+  }
+}

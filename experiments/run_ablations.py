@@ -11,13 +11,16 @@ import argparse
 import json
 import logging
 import time
+from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
 import yaml
 
-from src.evaluation.retrieval_metrics import ndcg_at_k
+from src.evaluation.retrieval_metrics import mrr_at_k, ndcg_at_k, passage_recall_at_k
 from src.retrieval.bm25_store import BM25Store
+from src.retrieval.embedder import MultilingualEmbedder
+from src.retrieval.reranker import MultilingualReranker
 from src.retrieval.retriever_pipeline import RetrieverPipeline
 
 
@@ -298,12 +301,194 @@ def run_a2_stage3_prelim(
     return results
 
 
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def _eval_retrieval_on_split(
+    pipeline: RetrieverPipeline,
+    queries: list[dict[str, Any]],
+    qrels_by_qid: dict[str, list[dict[str, Any]]],
+    method: str,
+    expand_parent: bool = False,
+) -> dict[str, Any]:
+    """Evaluasi resmi retrieval terhadap qrels.jsonl (doc-level & passage/pasal-level)."""
+    answerable = [q for q in queries if not q.get("unanswerable")]
+    doc_r5, doc_r10, doc_mrr10, doc_ndcg10 = [], [], [], []
+    pas_r5, pas_r10 = [], []
+    ctx_top5_tokens: list[int] = []
+    latencies_ms: list[float] = []
+
+    for q in answerable:
+        qid = q["qid"]
+        qrels = [r for r in qrels_by_qid.get(qid, []) if not r.get("unanswerable") and r.get("doc_id")]
+        if not qrels:
+            continue
+
+        rel_doc_grades: dict[str, float] = {}
+        rel_targets: list[tuple[str, str, str]] = []
+        for qr in qrels:
+            did = qr["doc_id"]
+            rel_doc_grades[did] = max(rel_doc_grades.get(did, 0.0), float(qr.get("rel_level", 1)))
+            rel_targets.append((did, qr.get("passage_id") or "", (qr.get("pasal_or_heading") or "").lower()))
+
+        t0 = time.perf_counter()
+        hits = pipeline.retrieve(q["query"], method=method, top_k=10, expand_parent=expand_parent)
+        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+
+        top5 = hits[:5]
+        ctx_top5_tokens.append(
+            sum(int(h.get("expanded_token_count", h.get("token_count", 0))) if expand_parent else int(h.get("token_count", 0)) for h in top5)
+        )
+
+        # Deduplicated document ranking untuk Doc Recall / MRR / nDCG
+        seen_docs: list[str] = []
+        for h in hits:
+            did = h.get("doc_id", "")
+            if did and did not in seen_docs:
+                seen_docs.append(did)
+
+        doc_r5.append(passage_recall_at_k(seen_docs, rel_doc_grades.keys(), k=5))
+        doc_r10.append(passage_recall_at_k(seen_docs, rel_doc_grades.keys(), k=10))
+        doc_mrr10.append(mrr_at_k(seen_docs, rel_doc_grades.keys(), k=10))
+        doc_ndcg10.append(ndcg_at_k(seen_docs, rel_doc_grades, k=10))
+
+        # Passage/Pasal-level recall lintas strategi chunking
+        def _matched_targets(hit_slice: list[dict[str, Any]]) -> float:
+            matched = 0
+            for t_did, t_pid, t_pasal in rel_targets:
+                ok = False
+                for h in hit_slice:
+                    if h.get("doc_id") != t_did:
+                        continue
+                    if h.get("chunk_id") == t_pid:
+                        ok = True
+                        break
+                    h_txt = (h.get("expanded_text") if expand_parent and h.get("expanded_text") else h.get("text") or "").lower()
+                    h_pasal = (h.get("pasal") or "").lower()
+                    h_hp = (h.get("heading_path") or "").lower()
+                    if not t_pasal or t_pasal == h_pasal or t_pasal in h_hp or t_pasal in h_txt:
+                        ok = True
+                        break
+                if ok:
+                    matched += 1
+            return matched / len(rel_targets)
+
+        pas_r5.append(_matched_targets(hits[:5]))
+        pas_r10.append(_matched_targets(hits[:10]))
+
+    n = max(len(doc_r5), 1)
+    return {
+        "num_answerable_queries": len(doc_r5),
+        "doc_recall_at_5": round(sum(doc_r5) / n, 4),
+        "doc_recall_at_10": round(sum(doc_r10) / n, 4),
+        "passage_recall_at_5": round(sum(pas_r5) / n, 4),
+        "passage_recall_at_10": round(sum(pas_r10) / n, 4),
+        "ndcg_at_10": round(sum(doc_ndcg10) / n, 4),
+        "mrr_at_10": round(sum(doc_mrr10) / n, 4),
+        "avg_context_length_top5_tokens": round(sum(ctx_top5_tokens) / n, 1),
+        "avg_query_latency_ms": round(sum(latencies_ms) / n, 2),
+    }
+
+
+def run_a1_a2_official_dev(
+    split_path: Path | str = "data/benchmark/splits/dev.jsonl",
+    qrels_path: Path | str = "data/benchmark/qrels.jsonl",
+    retrieval_cfg_path: Path | str = "configs/retrieval_a2.yaml",
+) -> dict[str, Any]:
+    """Jalankan ablasi resmi A1 (Chunking) & A2 (Retrieval) pada split dev.jsonl (tanpa menyentuh test_locked)."""
+    queries = _load_jsonl(Path(split_path))
+    qrels_rows = _load_jsonl(Path(qrels_path))
+    qrels_by_qid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in qrels_rows:
+        qrels_by_qid[row["qid"]].append(row)
+
+    cfg = yaml.safe_load(Path(retrieval_cfg_path).read_text(encoding="utf-8"))
+    e_cfg = cfg["embedding"]
+    r_cfg = cfg["reranker"]
+
+    shared_embedder = MultilingualEmbedder(
+        model_name=e_cfg["model_name"],
+        query_prefix=e_cfg.get("query_prefix", "query: "),
+        passage_prefix=e_cfg.get("passage_prefix", "passage: "),
+        normalize_embeddings=e_cfg.get("normalize_embeddings", True),
+        max_seq_length=e_cfg.get("max_seq_length", 512),
+        batch_size=e_cfg.get("batch_size", 64),
+        device=e_cfg.get("device", "auto"),
+    )
+    shared_reranker = MultilingualReranker(
+        model_name=r_cfg["model_name"],
+        max_length=r_cfg.get("max_length", 512),
+        batch_size=r_cfg.get("batch_size", 16),
+        device=r_cfg.get("device", "auto"),
+    )
+
+    out: dict[str, Any] = {
+        "split": str(Path(split_path).as_posix()),
+        "total_split_queries": len(queries),
+        "answerable_queries": sum(1 for q in queries if not q.get("unanswerable")),
+        "unanswerable_queries": sum(1 for q in queries if q.get("unanswerable")),
+        "a1_chunking_under_hybrid": {},
+        "a2_retrieval_under_heading_aware": {},
+    }
+
+    # 1. Ablasi A1 (variabel berubah: chunking strategy; retrieval tetap = hybrid)
+    pipelines: dict[str, RetrieverPipeline] = {}
+    for variant in ("fixed", "heading_aware", "hierarchical"):
+        pipe = RetrieverPipeline(
+            variant=variant,
+            config_path=retrieval_cfg_path,
+            embedder=shared_embedder,
+            reranker=shared_reranker,
+            load_reranker=False,
+        )
+        pipelines[variant] = pipe
+        if variant == "hierarchical":
+            out["a1_chunking_under_hybrid"]["hierarchical_child"] = _eval_retrieval_on_split(
+                pipe, queries, qrels_by_qid, method="hybrid", expand_parent=False
+            )
+            out["a1_chunking_under_hybrid"]["hierarchical_parent_expanded"] = _eval_retrieval_on_split(
+                pipe, queries, qrels_by_qid, method="hybrid", expand_parent=True
+            )
+        else:
+            out["a1_chunking_under_hybrid"][variant] = _eval_retrieval_on_split(
+                pipe, queries, qrels_by_qid, method="hybrid", expand_parent=False
+            )
+        LOGGER.info("A1 dev [%s]: %s", variant, out["a1_chunking_under_hybrid"].get(variant) or out["a1_chunking_under_hybrid"]["hierarchical_parent_expanded"])
+
+    # 2. Ablasi A2 (variabel berubah: retrieval method; chunking tetap = heading_aware)
+    ha_pipe = pipelines["heading_aware"]
+    for method in ("dense", "bm25", "hybrid", "hybrid_rerank"):
+        out["a2_retrieval_under_heading_aware"][method] = _eval_retrieval_on_split(
+            ha_pipe, queries, qrels_by_qid, method=method, expand_parent=False
+        )
+        LOGGER.info("A2 dev [%s]: %s", method, out["a2_retrieval_under_heading_aware"][method])
+
+    # 3. Breakdown formal vs casual_non_detail pada hybrid & hybrid_rerank
+    out["style_breakdown_dev"] = {}
+    for style in ("formal", "casual_non_detail"):
+        sub_q = [q for q in queries if q.get("query_style") == style]
+        if sub_q:
+            out["style_breakdown_dev"][style] = {
+                "dense": _eval_retrieval_on_split(ha_pipe, sub_q, qrels_by_qid, method="dense", expand_parent=False),
+                "bm25": _eval_retrieval_on_split(ha_pipe, sub_q, qrels_by_qid, method="bm25", expand_parent=False),
+                "hybrid": _eval_retrieval_on_split(ha_pipe, sub_q, qrels_by_qid, method="hybrid", expand_parent=False),
+                "hybrid_rerank": _eval_retrieval_on_split(ha_pipe, sub_q, qrels_by_qid, method="hybrid_rerank", expand_parent=False),
+            }
+
+    out_path = Path("experiments/runs/dev/a1_a2_official_dev.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    LOGGER.info("Hasil resmi A1 & A2 pada dev.jsonl disimpan ke %s", out_path)
+    return out
+
+
 def main(argv: Iterable[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Runner Eksperimen Ablasi A1-A7")
     parser.add_argument(
         "--ablation",
-        default="a1_stage2_prelim",
-        choices=["a1_stage2_prelim", "a2_stage3_prelim"],
+        default="a1_a2_dev",
+        choices=["a1_stage2_prelim", "a2_stage3_prelim", "a1_a2_dev"],
         help="Pilih eksperimen ablasi yang dijalankan",
     )
     parser.add_argument(
@@ -324,6 +509,9 @@ def main(argv: Iterable[str] | None = None) -> None:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.ablation == "a2_stage3_prelim":
         res = run_a2_stage3_prelim(variant=args.variant)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.ablation == "a1_a2_dev":
+        res = run_a1_a2_official_dev()
         print(json.dumps(res, indent=2, ensure_ascii=False))
 
 

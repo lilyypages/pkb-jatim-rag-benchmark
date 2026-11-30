@@ -1,5 +1,33 @@
 {
-  "total_queries": 0,
+  "total_queries": 200,
   "exact_duplicates_removed": 0,
-  "near_duplicates_flagged": 0
+  "near_duplicate_threshold_cosine": 0.85,
+  "near_duplicates_flagged": 0,
+  "max_pairwise_cosine_similarity": 0.4968,
+  "max_pairwise_pair": [
+    "pkb_q_077",
+    "pkb_q_095"
+  ],
+  "max_train_vs_test_locked_cosine": 0.4968,
+  "category_distribution": {
+    "easy": 44,
+    "procedural": 40,
+    "multi_hop": 32,
+    "temporal": 28,
+    "conflict": 18,
+    "calculation": 18,
+    "unanswerable": 20
+  },
+  "query_style_distribution": {
+    "formal": 120,
+    "casual_non_detail": 80
+  },
+  "split_counts": {
+    "train": 70,
+    "dev": 50,
+    "test_locked": 80
+  },
+  "total_qrels_rows": 282,
+  "answerable_qrels_rows": 262,
+  "unique_evidence_docs": 54
 }

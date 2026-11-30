@@ -12,7 +12,7 @@ Repositori riset, benchmark, dan pengembangan sistem **Retrieval-Augmented Gener
 | **2** | **Document Processing & Eksperimen A1** — Ekstraksi PDF/HTML, deteksi BAB/Pasal/Ayat, & 3 metode chunking | ✅ Selesai | [Laporan Tahap 2](docs/final_report/tahap_2_document_processing_a1.md) · [chunking_a1.yaml](configs/chunking_a1.yaml) · [a1_stage2_preliminary.json](experiments/runs/dev/a1_stage2_preliminary.json) |
 | **3** | **Embedding & Vector Database (Persiapan A2)** — Multilingual embedding, FAISS, BM25, Hybrid RRF, & Reranker | ✅ Selesai | [Laporan Tahap 3](docs/final_report/tahap_3_embedding_and_vectordb.md) · [ADR 001](docs/adr/001-embedding-and-vectordb.md) · [index_manifest.json](data/indexes/index_manifest.json) |
 | **4** | **RAG Development & Experimentation** — Pipeline B0–B6 & ablasi A1–A7 (Verifier, LoRA, Tools, Adaptive Policy, Context Budget) | ⏳ Berikutnya | `src/rag/`, `src/training/`, `configs/systems/` |
-| **5** | **Benchmark Preparation & Testing** — 100+ query, deduplikasi, split `train`/`dev`/`test_locked`, & `qrels` | ⏳ Berikutnya | `data/benchmark/`, `experiments/` |
+| **5** | **Benchmark Preparation & Testing** — 200 query (`120 formal` + `80 casual`), deduplikasi, `qrels`, split `train`/`dev`/`test_locked`, & uji anti-leakage | ✅ Selesai | [Laporan Tahap 5](docs/final_report/tahap_5_benchmark_preparation.md) · [queries_all.jsonl](data/benchmark/queries_all.jsonl) · [split_manifest.sha256](data/benchmark/split_manifest.sha256) |
 | **6** | **Evaluation & Analysis** — Metrik retrieval/generasi/agent, Blind Human Review, & Red-Team Suite (20+ kasus) | ⏳ Berikutnya | `src/evaluation/`, `data/human_review/`, `data/redteam/` |
 | **7** | **Application Development & Deployment** — Backend FastAPI + UI interaktif + trace & fallback | ⏳ Berikutnya | `app/api/`, `app/ui/`, `configs/production_selected.yaml` |
 
@@ -48,6 +48,14 @@ Repositori riset, benchmark, dan pengembangan sistem **Retrieval-Augmented Gener
 | **`bm25`** | 0,8667 | 0,9333 | 0,8340 | 0,8429 | 94,22 ms |
 | **`hybrid` (RRF)** | **0,9333** | **0,9333** | **0,8613** | **0,8556** | **110,46 ms** |
 | **`hybrid_rerank`** | 0,8667 | 0,8667 | 0,8010 | 0,7800 | 4.175,76 ms |
+
+### Tahap 5 — Benchmark Preparation & Testing (200 Query)
+- **200 query unik** (`120 formal` + `80 casual_non_detail`) lintas 7 kategori: `easy` (44), `procedural` (40), `multi_hop` (32), `temporal` (28), `conflict` (18), `calculation` (18), `unanswerable` (20).
+- **282 entri `qrels.jsonl`** terverifikasi terhadap 54 dokumen nyata korpus; **0 duplikat & 0 near-duplicate** (`max cosine = 0,4968`).
+- **Split Stratified Terkunci SHA-256:** `train.jsonl` (70), `dev.jsonl` (50), `test_locked.jsonl` (80) — terverifikasi lulus `10/10` unit test (`pytest tests/test_chunkers.py tests/test_no_leakage.py`).
+- Hasil resmi A1 & A2 pada `dev.jsonl` (45 query terjawab, [a1_a2_official_dev.json](experiments/runs/dev/a1_a2_official_dev.json)):
+  - **A1 terbaik (retrieval `hybrid`):** `heading_aware` (`Doc R@10 = 0,6444`, `Passage R@10 = 0,5889`, `nDCG@10 = 0,5570`, konteks hemat `1.414,6` token).
+  - **A2 terbaik (`heading_aware`):** `hybrid_rerank` (`Doc R@5 = 0,6889`, `Doc R@10 = 0,7222`, `Passage R@10 = 0,6333`, `nDCG@10 = 0,6180`, `MRR@10 = 0,6026`).
 
 ---
 
