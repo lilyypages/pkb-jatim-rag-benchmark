@@ -1,0 +1,31 @@
+{
+  "total_registered_docs": 308,
+  "processed_docs": 308,
+  "failed_docs": [],
+  "scanned_pdf_suspects_count": 10,
+  "scanned_pdf_suspects": [
+    "bapenda_sop_2025_dokumen_layanan_bapenda_jatim_maklumat_pelayanan",
+    "bapenda_sop_2025_dokumen_layanan_bapenda_jatim_sk_ppid",
+    "bapenda_sop_2025_dokumen_layanan_bapenda_jatim_daftar_informasi_publik",
+    "bapenda_sop_2025_dokumen_layanan_bapenda_jatim_klasifikasi_informasi_ya",
+    "peraturan_go_2020_peraturan_daerah_kabupaten_bojonegoro_nomor_12_tahun_2",
+    "peraturan_go_2019_peraturan_daerah_kota_malang_nomor_8_tahun_2019_tentan",
+    "bapenda_majalah_2019_majalah_artha_praja_2019_edisi_ii",
+    "bapenda_lapkeu_2023_laporan_ekuitas_2023",
+    "bapenda_lapkeu_2023_laporan_realisasi_anggaran_2023",
+    "bapenda_lapkeu_2023_neraca_2023"
+  ],
+  "legal_structured_docs": 102,
+  "extractor_counts": {
+    "html_inertia_dprd": 2,
+    "pymupdf": 152,
+    "html_bs4": 154
+  },
+  "total_pages": 9770,
+  "total_chars": 15950103,
+  "total_words": 2148728,
+  "total_sections": 11023,
+  "total_babs_detected": 951,
+  "total_pasals_detected": 8465,
+  "total_ayats_detected": 7509
+}

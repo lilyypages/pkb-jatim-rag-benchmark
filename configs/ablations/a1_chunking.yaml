@@ -1,0 +1,25 @@
+# A1: Eksperimen Ablasi Strategi Chunking (1 variabel berubah per run)
+ablation_id: a1_chunking
+variable_changed: chunking_strategy
+base_chunking_config: configs/chunking_a1.yaml
+
+variants:
+  - name: A1-1_fixed
+    strategy: fixed
+    chunks_path: data/processed/chunks_fixed/chunks.jsonl
+    index_dir: data/indexes/fixed
+  - name: A1-2_heading_aware
+    strategy: heading_aware
+    chunks_path: data/processed/chunks_heading_aware/chunks.jsonl
+    index_dir: data/indexes/heading_aware
+  - name: A1-3_hierarchical
+    strategy: hierarchical
+    chunks_path: data/processed/chunks_hierarchical/chunks.jsonl
+    parents_path: data/processed/chunks_hierarchical/parents.jsonl
+    index_dir: data/indexes/hierarchical
+
+metrics:
+  - passage_recall
+  - index_size_mb
+  - avg_context_length_tokens
+  - groundedness  # dievaluasi penuh pada Tahap 4-6 dengan pipeline RAG & benchmark

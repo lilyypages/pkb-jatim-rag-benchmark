@@ -1,0 +1,42 @@
+# Parameter Eksperimen A1: Perbandingan 3 Strategi Chunking
+# Menggunakan korpus dokumen yang sama (data/processed/extracted_text)
+
+corpus_dir: data/processed/extracted_text
+token_estimation: regex_word_x1_3  # deterministik untuk bahasa Indonesia/hukum
+
+strategies:
+  fixed:
+    id: A1-1
+    output_dir: data/processed/chunks_fixed
+    chunk_size_tokens: 500
+    overlap_tokens: 64
+    min_tokens: 40
+
+  heading_aware:
+    id: A1-2
+    output_dir: data/processed/chunks_heading_aware
+    preserve_structure:
+      - BAB
+      - Bagian
+      - Paragraf
+      - Pasal
+      - Ayat
+    target_tokens: 450
+    max_tokens: 650
+    min_tokens: 80
+    prepend_heading_context: true
+
+  hierarchical:
+    id: A1-3
+    output_dir: data/processed/chunks_hierarchical
+    parent_max_tokens: 1100
+    parent_min_tokens: 200
+    child_target_tokens: 250
+    child_max_tokens: 320
+    child_overlap_tokens: 40
+    preserve_structure:
+      - BAB
+      - Bagian
+      - Pasal
+      - Ayat
+    prepend_heading_context: true

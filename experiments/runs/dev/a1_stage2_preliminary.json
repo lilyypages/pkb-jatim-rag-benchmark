@@ -1,0 +1,71 @@
+{
+  "experiment": "A1_stage2_preliminary_bm25",
+  "note": "Evaluasi awal Tahap 2 menggunakan BM25 pada 15 probe query PKB Jatim. Keputusan final menunggu pipeline RAG & benchmark resmi (Tahap 4-6).",
+  "num_probe_queries": 15,
+  "variants": {
+    "A1-1_fixed": {
+      "strategy": "fixed",
+      "total_indexed_chunks": 6531,
+      "parent_chunks": 0,
+      "jsonl_size_mb": 22.948,
+      "bm25_index_size_mb": 34.485,
+      "bm25_build_seconds": 2.18,
+      "avg_chunk_tokens": 488.0,
+      "pct_chunks_with_bab_or_pasal": 38.91,
+      "retrieval_eval": {
+        "direct": {
+          "passage_recall_at_5": 0.8667,
+          "passage_recall_at_10": 0.9333,
+          "mrr_at_10": 0.7874,
+          "avg_context_length_top5_tokens": 1937.9,
+          "avg_query_latency_ms": 35.27
+        }
+      }
+    },
+    "A1-2_heading_aware": {
+      "strategy": "heading_aware",
+      "total_indexed_chunks": 8605,
+      "parent_chunks": 0,
+      "jsonl_size_mb": 25.361,
+      "bm25_index_size_mb": 36.097,
+      "bm25_build_seconds": 2.44,
+      "avg_chunk_tokens": 363.01,
+      "pct_chunks_with_bab_or_pasal": 92.97,
+      "retrieval_eval": {
+        "direct": {
+          "passage_recall_at_5": 0.8667,
+          "passage_recall_at_10": 0.9333,
+          "mrr_at_10": 0.8429,
+          "avg_context_length_top5_tokens": 1288.1,
+          "avg_query_latency_ms": 54.68
+        }
+      }
+    },
+    "A1-3_hierarchical": {
+      "strategy": "hierarchical",
+      "total_indexed_chunks": 14711,
+      "parent_chunks": 3858,
+      "jsonl_size_mb": 54.906,
+      "bm25_index_size_mb": 68.092,
+      "bm25_build_seconds": 3.24,
+      "avg_chunk_tokens": 239.31,
+      "pct_chunks_with_bab_or_pasal": 92.54,
+      "retrieval_eval": {
+        "direct": {
+          "passage_recall_at_5": 0.9333,
+          "passage_recall_at_10": 0.9333,
+          "mrr_at_10": 0.88,
+          "avg_context_length_top5_tokens": 974.6,
+          "avg_query_latency_ms": 84.95
+        },
+        "parent_expanded": {
+          "passage_recall_at_5": 0.9333,
+          "passage_recall_at_10": 0.9333,
+          "mrr_at_10": 0.8833,
+          "avg_context_length_top5_tokens": 2562.0,
+          "avg_query_latency_ms": 85.85
+        }
+      }
+    }
+  }
+}

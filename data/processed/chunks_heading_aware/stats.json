@@ -1,0 +1,14 @@
+{
+  "total_chunks": 8605,
+  "unique_docs": 300,
+  "jsonl_size_mb": 25.361,
+  "avg_tokens": 363.01,
+  "median_tokens": 342,
+  "p95_tokens": 650,
+  "min_tokens": 9,
+  "max_tokens": 690,
+  "chunks_with_bab_or_pasal": 8000,
+  "chunks_with_pasal": 7155,
+  "id": "A1-2",
+  "strategy": "heading_aware"
+}
