@@ -1,0 +1,3 @@
+# B0: Direct LLM tanpa RAG
+system_id: b0_direct
+base_model_config: configs/base_model.yaml

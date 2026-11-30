@@ -1,0 +1,6 @@
+# Definisi base LLM tunggal untuk B0-B5 (sampling, seed)
+model_name: ""
+temperature: 0.0
+top_p: 1.0
+max_tokens: 1024
+seed: 42

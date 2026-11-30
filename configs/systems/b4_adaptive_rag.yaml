@@ -1,0 +1,3 @@
+# B4: Adaptive RAG dengan Query Planner
+system_id: b4_adaptive_rag
+base_model_config: configs/base_model.yaml

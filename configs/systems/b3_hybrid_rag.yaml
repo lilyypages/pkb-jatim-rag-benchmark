@@ -1,0 +1,3 @@
+# B3: Hybrid RAG + Reranker
+system_id: b3_hybrid_rag
+base_model_config: configs/base_model.yaml

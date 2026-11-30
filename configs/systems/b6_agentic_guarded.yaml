@@ -1,0 +1,3 @@
+# B6: Agentic RAG dengan Tool Calling & Guardrails
+system_id: b6_agentic_guarded
+base_model_config: configs/base_model.yaml

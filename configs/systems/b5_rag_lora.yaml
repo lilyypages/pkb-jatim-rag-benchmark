@@ -1,0 +1,3 @@
+# B5: RAG + LoRA Fine-Tuned Model
+system_id: b5_rag_lora
+base_model_config: configs/base_model.yaml

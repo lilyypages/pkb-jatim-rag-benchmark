@@ -1,0 +1,3 @@
+# B1: Structured Prompting + Few-shot + Abstain
+system_id: b1_structured
+base_model_config: configs/base_model.yaml

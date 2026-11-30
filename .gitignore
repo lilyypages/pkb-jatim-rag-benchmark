@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Large data & model artifacts (keep lightweight manifests/stats tracked)
+data/raw/documents/*
+!data/raw/documents/.gitkeep
+
+data/processed/extracted_text/*
+!data/processed/extracted_text/.gitkeep
+!data/processed/extracted_text/extraction_summary.json
+
+data/processed/chunks_fixed/*
+!data/processed/chunks_fixed/.gitkeep
+!data/processed/chunks_fixed/stats.json
+
+data/processed/chunks_heading_aware/*
+!data/processed/chunks_heading_aware/.gitkeep
+!data/processed/chunks_heading_aware/stats.json
+
+data/processed/chunks_hierarchical/*
+!data/processed/chunks_hierarchical/.gitkeep
+!data/processed/chunks_hierarchical/stats.json
+
+data/indexes/fixed/*
+!data/indexes/fixed/.gitkeep
+!data/indexes/fixed/vector_store_info.json
+
+data/indexes/heading_aware/*
+!data/indexes/heading_aware/.gitkeep
+!data/indexes/heading_aware/vector_store_info.json
+
+data/indexes/hierarchical/*
+!data/indexes/hierarchical/.gitkeep
+!data/indexes/hierarchical/vector_store_info.json
+
+experiments/models/lora_adapters/*
+!experiments/models/lora_adapters/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

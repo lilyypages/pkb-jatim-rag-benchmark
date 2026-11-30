@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "prompts": {
+    "b0_direct": {
+      "current": "v1.0",
+      "file": "b0_direct_v1.txt",
+      "changelog": ["v1.0: Initial baseline direct prompt"]
+    },
+    "b1_structured": {
+      "current": "v1.0",
+      "file": "b1_structured_v1.txt",
+      "changelog": ["v1.0: Structured schema, few-shot, abstain policy"]
+    },
+    "rag_answer": {
+      "current": "v1.0",
+      "file": "rag_answer_v1.txt",
+      "changelog": ["v1.0: Initial grounded RAG answer prompt"]
+    },
+    "query_planner": {
+      "current": "v1.0",
+      "file": "query_planner_v1.txt",
+      "changelog": ["v1.0: Query classification (easy/multi-hop/temporal/conflict)"]
+    },
+    "verifier_repair": {
+      "current": "v1.0",
+      "file": "verifier_repair_v1.txt",
+      "changelog": ["v1.0: Evidence verification and bounded repair"]
+    },
+    "agent_system": {
+      "current": "v1.0",
+      "file": "agent_system_v1.txt",
+      "changelog": ["v1.0: Tool calling contract and guardrails"]
+    }
+  }
+}
