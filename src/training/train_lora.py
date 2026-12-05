@@ -88,7 +88,9 @@ def train_lora(
 
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))["training"]
     sft_path = Path(cfg["sft_output_path"])
-    if not sft_path.is_file():
+    tr_sft_path = sft_path.parent / "sft_qlora_train.jsonl"
+    val_sft_path = sft_path.parent / "sft_qlora_val.jsonl"
+    if not tr_sft_path.is_file() or not val_sft_path.is_file():
         prepare_sft_dataset(config_path)
 
     base_model_name = cfg["base_model"]
@@ -140,15 +142,24 @@ def train_lora(
     trainable_params, total_params = model.get_nb_trainable_parameters()
     LOGGER.info("Trainable LoRA params: %d / %d (%.3f%%)", trainable_params, total_params, 100.0 * trainable_params / total_params)
 
-    dataset = SFTChatDataset(sft_path, tokenizer=tokenizer, max_seq_length=max_seq)
+    train_dataset = SFTChatDataset(tr_sft_path, tokenizer=tokenizer, max_seq_length=max_seq)
+    val_dataset = SFTChatDataset(val_sft_path, tokenizer=tokenizer, max_seq_length=max_seq)
+    if use_cuda:
+        model.config.use_cache = False
     train_args = TrainingArguments(
         output_dir=str(out_dir / "checkpoints"),
         num_train_epochs=epochs,
         per_device_train_batch_size=int(cfg.get("per_device_train_batch_size", 2)),
+        per_device_eval_batch_size=int(cfg.get("per_device_train_batch_size", 2)),
         gradient_accumulation_steps=int(cfg.get("gradient_accumulation_steps", 4)),
         learning_rate=float(cfg.get("learning_rate", 2e-4)),
+        weight_decay=0.01,
+        warmup_ratio=0.1,
+        lr_scheduler_type="cosine",
         logging_steps=5,
+        eval_strategy="epoch",
         save_strategy="no",
+        gradient_checkpointing=use_cuda,
         fp16=use_cuda,
         bf16=False,
         seed=seed,
@@ -159,12 +170,14 @@ def train_lora(
     trainer = Trainer(
         model=model,
         args=train_args,
-        train_dataset=dataset,
+        train_dataset=train_dataset,
+        eval_dataset=val_dataset,
         data_collator=lambda b: _collate_pad(b, tokenizer.pad_token_id),
     )
 
     t0 = time.perf_counter()
     train_result = trainer.train()
+    eval_metrics = trainer.evaluate()
     elapsed_sec = round(time.perf_counter() - t0, 2)
 
     model.save_pretrained(str(out_dir))
@@ -176,13 +189,15 @@ def train_lora(
         "adapter_dir": out_dir.as_posix(),
         "device": "cuda" if use_cuda else "cpu",
         "quantization": "4bit_nf4_qlora" if use_4bit else "fp32_or_fp16_lora",
-        "num_train_examples": len(dataset),
+        "num_train_examples": len(train_dataset),
+        "num_val_examples": len(val_dataset),
         "epochs": epochs,
         "lora_r": lora_cfg.r,
         "lora_alpha": lora_cfg.lora_alpha,
         "trainable_params": int(trainable_params),
         "total_params": int(total_params),
         "train_loss": round(float(train_result.training_loss), 4),
+        "eval_loss": round(float(eval_metrics.get("eval_loss", 0.0)), 4),
         "elapsed_seconds": elapsed_sec,
         "seed": seed,
     }

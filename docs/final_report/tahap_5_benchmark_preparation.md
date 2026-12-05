@@ -79,11 +79,23 @@ Disimpan pada `experiments/runs/dev/a1_a2_official_dev.json` (`test_locked.jsonl
 
 ## 4. Peta Lokasi Artefak Tahap 5
 
-- [docs/annotation_guidelines.md](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/docs/annotation_guidelines.md)
-- [data/benchmark/queries_all.jsonl](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/data/benchmark/queries_all.jsonl) (200 query: 120 formal + 80 casual)
-- [data/benchmark/qrels.jsonl](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/data/benchmark/qrels.jsonl) (282 entri terverifikasi)
-- [data/benchmark/dedup_report.json](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/data/benchmark/dedup_report.json)
+- [docs/annotation_guidelines.md](../annotation_guidelines.md)
+- [data/benchmark/queries_all.jsonl](../../data/benchmark/queries_all.jsonl) (200 query: 120 formal + 80 casual)
+- [data/benchmark/qrels.jsonl](../../data/benchmark/qrels.jsonl) (282 entri terverifikasi)
+- [data/benchmark/dedup_report.json](../../data/benchmark/dedup_report.json)
 - `data/benchmark/splits/` (`train.jsonl`: 70, `dev.jsonl`: 50, `test_locked.jsonl`: 80)
-- [data/benchmark/split_manifest.sha256](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/data/benchmark/split_manifest.sha256)
-- [tests/test_no_leakage.py](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/tests/test_no_leakage.py) (`10/10 passed`)
-- [experiments/runs/dev/a1_a2_official_dev.json](file:///d:/Semester%205/NLP/pkb-jatim-rag-benchmark/experiments/runs/dev/a1_a2_official_dev.json)
+- [data/benchmark/split_manifest.sha256](../../data/benchmark/split_manifest.sha256)
+- [tests/test_no_leakage.py](../../tests/test_no_leakage.py) (`10/10 passed`)
+- [experiments/runs/dev/a1_a2_official_dev.json](../../experiments/runs/dev/a1_a2_official_dev.json)
+
+---
+
+## 5. Kesimpulan & Keputusan yang Diambil
+
+- **Keputusan Dataset Benchmark:** Dataset resmi dikunci pada **200 query unik** (`120 formal` + `80 casual_non_detail`) lintas 7 kategori dengan **282 `qrels`** terverifikasi, `0` duplikat, `max cosine = 0,4968`, dan split stratified `train=70 / dev=50 / test_locked=80` yang terkunci oleh `split_manifest.sha256`.
+- **Keputusan Konfigurasi dari Hasil `dev.jsonl` untuk Tahap 4:**
+  1. **A1 (Chunking):** **`heading_aware`** dipilih untuk B3–B6 (`fixed` khusus baseline B2).
+  2. **A2 (Retrieval):** **`hybrid_rerank`** dipilih untuk B3–B6 (`dense` khusus baseline B2; `hybrid` sebagai fallback cepat).
+  3. **Temuan Bahasa Kasual → Motivasi B4:** Penurunan recall pada query `casual_non_detail` ditangani melalui *Casual-to-Legal Query Expansion* dan *Adaptive Policy* di **B4 (`src/rag/query_planner.py`)** pada Tahap 4.
+- **Kunci Anti-Leakage:** `test_locked.jsonl` (80 query) tetap dikunci dan hanya dievaluasi sekali pada tahap evaluasi final (Tahap 6) dengan validasi otomatis `verify_test_lock()`.
+

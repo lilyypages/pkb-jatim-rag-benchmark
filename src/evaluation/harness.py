@@ -13,10 +13,20 @@ from typing import Any
 from src.evaluation.agent_metrics import aggregate_agent_metrics, score_agent_response
 from src.evaluation.generation_metrics import aggregate_generation_metrics, score_single_response
 from src.evaluation.retrieval_metrics import mrr_at_k, ndcg_at_k, passage_recall_at_k
+from src.observability.hashing import verify_sha256_manifest
 from src.rag.pipelines import RAGSystemPipeline
 
 
 LOGGER = logging.getLogger("pkb_jatim.harness")
+
+
+def verify_test_lock(benchmark_dir: Path | str = "data/benchmark") -> None:
+    """Verifikasi integritas kriptografis split_manifest.sha256 sebelum evaluasi dijalankan."""
+    bdir = Path(benchmark_dir)
+    manifest = bdir / "split_manifest.sha256"
+    ok, errors = verify_sha256_manifest(manifest, base_dir=bdir)
+    if not ok:
+        raise RuntimeError(f"Audit SHA-256 split_manifest gagal sebelum evaluasi: {errors}")
 
 
 def load_jsonl(path: Path | str) -> list[dict[str, Any]]:
@@ -30,8 +40,11 @@ def evaluate_pipeline(
     output_dir: Path | str = "experiments/runs/dev",
     run_label: str | None = None,
     limit: int | None = None,
+    verify_lock: bool = True,
 ) -> dict[str, Any]:
     """Jalankan satu konfigurasi pipeline pada seluruh query split dan simpan output mentah + ringkasan metrik."""
+    if verify_lock:
+        verify_test_lock(Path(qrels_path).parent)
     queries = load_jsonl(split_path)
     if limit is not None:
         queries = queries[:limit]

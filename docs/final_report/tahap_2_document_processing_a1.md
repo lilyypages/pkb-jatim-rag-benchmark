@@ -87,3 +87,12 @@ Diukur menggunakan korpus yang sama (300 dokumen aktif), index BM25 per varian, 
 | **Kode Sumber Tahap 2** | `src/ingestion/pdf_parser.py`, `src/ingestion/chunkers.py`, `src/retrieval/bm25_store.py`, `experiments/run_ablations.py` | Pipeline parsing, chunking A1, BM25 store, dan runner ablasi |
 | **Pengujian Otomatis** | `tests/test_chunkers.py` | 5 unit test (seluruhnya lulus via `pytest`) |
 | **Laporan Tahap 2** | `docs/final_report/tahap_2_document_processing_a1.md` | Dokumen laporan ini |
+
+---
+
+## 5. Kesimpulan & Keputusan yang Diambil
+
+- **Hasil Preprocessing:** Seluruh **308/308 dokumen** berhasil diekstrak (`0 error`) dengan preservasi struktur hukum (`951 BAB`, `8.465 Pasal`, `7.509 Ayat`) dan sanitasi PII otomatis; tepat **300 dokumen** berisi teks aktif yang masuk ke ketiga varian A1 (8 PDF scan non-teks dicatat transparan).
+- **Keputusan Tahap 2 → Tahap 3:** Sesuai prinsip eksperimen terkontrol, ketiga versi chunking (`fixed`, `heading_aware`, `hierarchical`) **semuanya dibawa ke Tahap 3** untuk diindeks ke Vector DB (FAISS) dan BM25.
+- **Konfirmasi Pemenang A1 (pasca uji `dev.jsonl` Tahap 5):** Pada evaluasi resmi 45 query terjawab `dev.jsonl` (`experiments/runs/dev/a1_a2_official_dev.json`), **`heading_aware` (A1-2) ditetapkan sebagai strategi chunking terpilih untuk B3–B6** karena unggul di seluruh metrik retrieval (`Doc R@10 = 0,6444`, `Passage R@10 = 0,5889`, `nDCG@10 = 0,5570`, `MRR@10 = 0,5537`), menjaga **92,97%** metadata `BAB`/`Pasal`, dan menghemat ~38% panjang konteks dibanding `fixed` (`1.414,6` vs `2.279,9` token). Sementara `fixed` tetap dipertahankan khusus untuk baseline **B2 (Naive RAG)**.
+

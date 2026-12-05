@@ -77,3 +77,14 @@ Verifikasi dilakukan menggunakan `experiments/run_ablations.py --ablation a2_sta
 | **Metrik Retrieval** | `src/evaluation/retrieval_metrics.py` | Recall@K, Hit@K, nDCG@K, MRR@K |
 | **Log Verifikasi Awal A2** | `experiments/runs/dev/a2_stage3_preliminary_heading_aware.json` | Hasil awal perbandingan 4 metode A2 pada 15 probe query |
 | **Laporan Tahap 3** | `docs/final_report/tahap_3_embedding_and_vectordb.md` | Dokumen laporan ini |
+
+---
+
+## 6. Kesimpulan & Keputusan yang Diambil
+
+- **Keputusan Infrastruktur (ADR 001):** Stack retrieval resmi menggunakan `intfloat/multilingual-e5-small` (384-dim) + **FAISS (`IndexFlatIP` cosine eksak)** + **BM25 (`BM25Okapi`)** + **Weighted RRF** + `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`. Seluruh **29.847 vektor** untuk 3 varian A1 tersimpan lokal (tanpa Docker) dan tercatat pada `data/indexes/index_manifest.json`.
+- **Keputusan Metode Retrieval A2 (pasca uji `dev.jsonl` Tahap 5):**
+  - **`hybrid_rerank` (A2-4) ditetapkan sebagai metode retrieval utama untuk B3–B6** karena mencetak skor tertinggi pada seluruh 6 metrik kualitas di `dev.jsonl` (`Doc R@5 = 0,6889`, `Doc R@10 = 0,7222`, `Passage R@10 = 0,6333`, `nDCG@10 = 0,6180`, `MRR@10 = 0,6026`), termasuk melipatgandakan recall pertanyaan awam/tidak detail dibanding BM25.
+  - **`hybrid` tanpa rerank (A2-3)** ditetapkan sebagai **fallback latensi rendah (~92 ms)** untuk mekanisme `app/api/fallback.py` di Tahap 7 apabila reranker mengalami timeout atau beban tinggi di CPU.
+  - **`dense` (A2-1)** tetap digunakan pada baseline **B2 (Naive RAG)**.
+

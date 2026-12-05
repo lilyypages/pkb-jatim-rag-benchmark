@@ -4,62 +4,61 @@ Repositori riset, benchmark, dan pengembangan sistem **Retrieval-Augmented Gener
 
 ---
 
-## Status 7 Tahapan Penelitian
+## 1. Status 7 Tahapan Penelitian & Keputusan Terpilih
 
-| Tahap | Fokus | Status | Laporan & Artefak Utama |
-| :---: | :--- | :---: | :--- |
-| **1** | **Corpus Collection** — Pengumpulan ≥ 300 dokumen resmi, metadata, status keberlakuan, & SHA-256 | ✅ Selesai | [Laporan Tahap 1](docs/final_report/tahap_1_corpus_collection.md) · [source_register.csv](data/raw/source_register.csv) · [corpus_manifest.sha256](data/raw/corpus_manifest.sha256) |
-| **2** | **Document Processing & Eksperimen A1** — Ekstraksi PDF/HTML, deteksi BAB/Pasal/Ayat, & 3 metode chunking | ✅ Selesai | [Laporan Tahap 2](docs/final_report/tahap_2_document_processing_a1.md) · [chunking_a1.yaml](configs/chunking_a1.yaml) · [a1_stage2_preliminary.json](experiments/runs/dev/a1_stage2_preliminary.json) |
-| **3** | **Embedding & Vector Database (Persiapan A2)** — Multilingual embedding, FAISS, BM25, Hybrid RRF, & Reranker | ✅ Selesai | [Laporan Tahap 3](docs/final_report/tahap_3_embedding_and_vectordb.md) · [ADR 001](docs/adr/001-embedding-and-vectordb.md) · [index_manifest.json](data/indexes/index_manifest.json) |
-| **4** | **RAG Development & Experimentation** — Pipeline B0–B6 & ablasi A1–A7 (Verifier, LoRA, Tools, Adaptive Policy, Context Budget) | 🛠️ Kode Siap (Hybrid Colab/Ollama) | [Panduan Eksekusi Tahap 4](docs/final_report/tahap_4_panduan_eksekusi_colab_ollama.md) · [ADR 002](docs/adr/002-base-llm-and-lora.md) · `src/rag/` |
-| **5** | **Benchmark Preparation & Testing** — 200 query (`120 formal` + `80 casual`), deduplikasi, `qrels`, split `train`/`dev`/`test_locked`, & uji anti-leakage | ✅ Selesai | [Laporan Tahap 5](docs/final_report/tahap_5_benchmark_preparation.md) · [queries_all.jsonl](data/benchmark/queries_all.jsonl) · [split_manifest.sha256](data/benchmark/split_manifest.sha256) |
-| **6** | **Evaluation & Analysis** — Metrik retrieval/generasi/agent, Blind Human Review, & Red-Team Suite (20+ kasus) | ⏳ Berikutnya | `src/evaluation/`, `data/human_review/`, `data/redteam/` |
-| **7** | **Application Development & Deployment** — Backend FastAPI + UI interaktif + trace & fallback | ⏳ Berikutnya | `app/api/`, `app/ui/`, `configs/production_selected.yaml` |
+> Seluruh laporan per tahap tersimpan rapi dalam format **Markdown (`.md`)** pada indeks **[docs/final_report/README.md](docs/final_report/README.md)**.
+
+| Tahap | Fokus | Status | Keputusan / Hasil Utama | Laporan & Artefak |
+| :---: | :--- | :---: | :--- | :--- |
+| **1** | **Corpus Collection** | ✅ Selesai | **308 dokumen resmi unik** (`152 PDF` + `156 HTML`, 312,13 MB) dari 4 portal terbuka, valid SHA-256 (`0 error`), lengkap dengan label status keberlakuan | [Laporan Tahap 1](docs/final_report/tahap_1_corpus_collection.md) · [source_register.csv](data/raw/source_register.csv) |
+| **2** | **Document Processing & A1** | ✅ Selesai | **308/308 dokumen** terekstrak (`951 BAB`, `8.465 Pasal`, `7.509 Ayat`); 3 versi chunking A1 dibangun → **`heading_aware` terpilih** untuk B3–B6 | [Laporan Tahap 2](docs/final_report/tahap_2_document_processing_a1.md) · [chunking_a1.yaml](configs/chunking_a1.yaml) |
+| **3** | **Embedding, Vector DB, & A2** | ✅ Selesai | `intfloat/multilingual-e5-small` (384-dim) + **FAISS** + **BM25** + **Cross-Encoder** (29.847 vektor) → **`hybrid_rerank` terpilih** (`hybrid` fallback cepat) | [Laporan Tahap 3](docs/final_report/tahap_3_embedding_and_vectordb.md) · [ADR 001](docs/adr/001-embedding-and-vectordb.md) |
+| **4** | **RAG Dev & Experiments (B0–B6, A3–A7)** | 🛠️ Kode Siap Run | Base LLM tunggal `Qwen2.5-1.5B-Instruct`, pipeline B0–B6, A3–A7, QLoRA SFT, `23/23` unit test lulus, & notebook 1-klik Colab T4 siap dijalankan | [Panduan Hybrid Colab/Ollama](docs/final_report/tahap_4_panduan_eksekusi_colab_ollama.md) · [Colab Notebook](experiments/colab_stage4_runner.ipynb) · [ADR 002](docs/adr/002-base-llm-and-lora.md) |
+| **5** | **Benchmark Preparation** | ✅ Selesai | **200 query unik** (`120 formal` + `80 casual_non_detail`), **282 `qrels`**, split `train=70 / dev=50 / test_locked=80`, kunci SHA-256 & `0` leakage | [Laporan Tahap 5](docs/final_report/tahap_5_benchmark_preparation.md) · [queries_all.jsonl](data/benchmark/queries_all.jsonl) · [split_manifest.sha256](data/benchmark/split_manifest.sha256) |
+| **6** | **Evaluation, Human Review, & Red-Team** | ⏳ Berikutnya | Uji final `test_locked.jsonl` (3× *repeatability*), Blind Human Review, Red-Team (20+ kasus), Pareto & Error Taxonomy | `src/evaluation/`, `data/human_review/`, `data/redteam/` |
+| **7** | **Application & Deployment** | ⏳ Berikutnya | Backend FastAPI + UI interaktif + trace & fallback berbasis konfigurasi final terpilih (Ollama lokal) | `app/api/`, `app/ui/`, `configs/production_selected.yaml` |
 
 ---
 
-## Ringkasan Hasil Sementara (Tahap 1 – Tahap 3)
+## 2. Alur Eksekusi Hybrid (Google Colab T4 + Ollama Lokal)
 
-### Tahap 1 — Corpus Collection
-- **308 dokumen resmi unik** (**312,13 MB** — `152 PDF` + `156 HTML`), rentang tahun **1969–2026**, seluruhnya terverifikasi SHA-256 (`0 error`).
-- **4 portal resmi terbuka** (tanpa bypass anti-bot/CAPTCHA; detail legalitas & etika pada [docs/ethics_and_licensing.md](docs/ethics_and_licensing.md)):
-  - `bapenda.jatimprov.go.id` (161), `peraturan.go.id` (99), `jdih.kemenkeu.go.id` (28), `jdih.dprd.jatimprov.go.id` (20).
-- **Status keberlakuan tercatat:** `berlaku` (168), `informasional` (78), `dicabut` (33), `perlu_verifikasi` (17), `berlaku_periodik` (11), `diubah` (1).
-- Mencakup regulasi inti: UU HKPD No. 1/2022, UU PDRD No. 28/2009 (*dicabut*), PP KUPDRD No. 35/2023, Perda Prov. Jatim No. 3/2026 (*perubahan Perda 8/2023*), Perda Prov. Jatim No. 8/2023 (*diubah*), Perda Prov. Jatim No. 9/2010 (*dicabut*), 12 Pergub Jatim, 25 Permendagri Dasar Pengenaan PKB/BBNKB, 38 Perda PDRD Kab/Kota Jatim, serta panduan & pengumuman resmi Bapenda Jatim.
+Agar eksperimen berat tetap cepat (**\$0**, tanpa GPU lokal) sementara demo aplikasi bisa berjalan offline di laptop:
 
-### Tahap 2 — Document Processing & Eksperimen A1 (Chunking)
-- **308/308 dokumen** terekstrak (`0 error`, 9.770 halaman, 2,15 juta kata); terdeteksi **951 BAB**, **8.465 Pasal**, **7.509 Ayat**, dan **11.023 section** (300 dokumen aktif masuk ketiga dataset chunking; 8 PDF hasil scan non-teks dicatat transparan).
-- Perbandingan awal 3 metode chunking A1 (BM25, 15 *probe query* PKB Jatim):
+```mermaid
+flowchart LR
+    L1["Laptop (Lokal)<br/>Korpus, Index FAISS/BM25,<br/>Benchmark 200 Query, Unit Tests"] --> GH["GitHub Repo"]
+    GH --> CB["Google Colab T4 GPU (Gratis)<br/>Buka colab_stage4_runner.ipynb -> Run All<br/>Training QLoRA + B0-B6 + A3-A7 (~15 mnt)"]
+    CB --> ZIP["Unduh stage4_colab_outputs.zip<br/>Ekstrak ke folder laptop"]
+    ZIP --> L2["Laptop + Ollama (qwen2.5:1.5b)<br/>Uji Interaktif & Demo App Tahap 7 (2-4 dtk/query)"]
+```
 
-| Varian A1 | Total Chunks | Avg Token | Metadata BAB/Pasal | Recall@5 | Recall@10 | MRR@10 | Avg Context Top-5 |
+👉 **Cara langsung menjalankan Tahap 4 di Colab (1 klik):**  
+Buka [colab_stage4_runner.ipynb](https://colab.research.google.com/github/lilyypages/pkb-jatim-rag-benchmark/blob/main/experiments/colab_stage4_runner.ipynb) → pilih **Runtime T4 GPU** → klik **Run All** → ekstrak `stage4_colab_outputs.zip` ke root folder laptop. Rincian lengkap ada di [Panduan Eksekusi Tahap 4](docs/final_report/tahap_4_panduan_eksekusi_colab_ollama.md).
+
+---
+
+## 3. Hasil Resmi Sejauh Ini (A1 & A2 pada `dev.jsonl` — 45 Query Terjawab)
+
+Disimpan pada [experiments/runs/dev/a1_a2_official_dev.json](experiments/runs/dev/a1_a2_official_dev.json) (`test_locked.jsonl` tetap terkunci):
+
+### Ablasi A1 — Strategi Chunking (Retrieval Kontrol = `hybrid`)
+| Varian A1 | Total Chunks | Metadata BAB/Pasal | Doc R@5 | Doc R@10 | Passage R@10 | nDCG@10 | MRR@10 | Avg Context Top-5 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A1-1: `fixed`** | 6.531 | 38,91% | 0,5963 | 0,6185 | 0,4778 | 0,5245 | 0,5154 | 2.279,9 tok |
+| **A1-2: `heading_aware`** *(Terpilih B3–B6)* | 8.605 | **92,97%** | **0,6000** | **0,6444** | **0,5889** | **0,5570** | **0,5537** | **1.414,6 tok** |
+| **A1-3: `hierarchical` (parent expanded)** | 14.711 (+3.858 parent) | 92,54% | 0,5296 | 0,5741 | 0,5222 | 0,5129 | 0,5152 | 3.570,7 tok |
+
+### Ablasi A2 — Metode Retrieval (Chunking Kontrol = `heading_aware`)
+| Metode A2 | Doc R@5 | Doc R@10 | Passage R@5 | Passage R@10 | nDCG@10 | MRR@10 | Avg Latensi CPU |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **A1-1 (`fixed`)** | 6.531 | 488,0 | 38,91% | 0,8667 | 0,9333 | 0,7874 | 1.937,9 tok |
-| **A1-2 (`heading_aware`)** | 8.605 | 363,0 | **92,97%** | 0,8667 | 0,9333 | 0,8429 | **1.288,1 tok** |
-| **A1-3 (`hierarchical` — child / parent)** | 14.711 (+3.858 parent) | 239,3 / 769,5 | 92,54% | **0,9333** | 0,9333 | **0,8833** | 974,6 / 2.562,0 tok |
-
-### Tahap 3 — Embedding, Vector Database, & Persiapan A2 (Retrieval)
-- **Stack terpilih ([ADR 001](docs/adr/001-embedding-and-vectordb.md)):** `intfloat/multilingual-e5-small` (384-dim) + **FAISS (`IndexFlatIP` cosine)** + **BM25 (`BM25Okapi`)** + **Weighted RRF** + `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.
-- **Total 29.847 vektor** terindeks untuk ketiga varian A1 (`fixed`: 67,00 MB, `heading_aware`: 74,06 MB, `hierarchical`: 144,55 MB).
-- Verifikasi awal 4 metode A2 pada `heading_aware` (15 *probe query*):
-
-| Metode A2 | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | Avg Latensi (CPU) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`dense`** | 0,8000 | 0,8667 | 0,7245 | 0,7289 | **36,83 ms** |
-| **`bm25`** | 0,8667 | 0,9333 | 0,8340 | 0,8429 | 94,22 ms |
-| **`hybrid` (RRF)** | **0,9333** | **0,9333** | **0,8613** | **0,8556** | **110,46 ms** |
-| **`hybrid_rerank`** | 0,8667 | 0,8667 | 0,8010 | 0,7800 | 4.175,76 ms |
-
-### Tahap 5 — Benchmark Preparation & Testing (200 Query)
-- **200 query unik** (`120 formal` + `80 casual_non_detail`) lintas 7 kategori: `easy` (44), `procedural` (40), `multi_hop` (32), `temporal` (28), `conflict` (18), `calculation` (18), `unanswerable` (20).
-- **282 entri `qrels.jsonl`** terverifikasi terhadap 54 dokumen nyata korpus; **0 duplikat & 0 near-duplicate** (`max cosine = 0,4968`).
-- **Split Stratified Terkunci SHA-256:** `train.jsonl` (70), `dev.jsonl` (50), `test_locked.jsonl` (80) — terverifikasi lulus `10/10` unit test (`pytest tests/test_chunkers.py tests/test_no_leakage.py`).
-- Hasil resmi A1 & A2 pada `dev.jsonl` (45 query terjawab, [a1_a2_official_dev.json](experiments/runs/dev/a1_a2_official_dev.json)):
-  - **A1 terbaik (retrieval `hybrid`):** `heading_aware` (`Doc R@10 = 0,6444`, `Passage R@10 = 0,5889`, `nDCG@10 = 0,5570`, konteks hemat `1.414,6` token).
-  - **A2 terbaik (`heading_aware`):** `hybrid_rerank` (`Doc R@5 = 0,6889`, `Doc R@10 = 0,7222`, `Passage R@10 = 0,6333`, `nDCG@10 = 0,6180`, `MRR@10 = 0,6026`).
+| **A2-1: `dense`** | 0,5778 | 0,6111 | 0,4667 | 0,5556 | 0,5090 | 0,5015 | **21,08 ms** |
+| **A2-2: `bm25`** | 0,5222 | 0,6000 | 0,4333 | 0,5222 | 0,4992 | 0,4865 | 50,01 ms |
+| **A2-3: `hybrid`** *(Fallback cepat)* | 0,6000 | 0,6444 | 0,4889 | 0,5889 | 0,5570 | 0,5537 | **91,72 ms** |
+| **A2-4: `hybrid_rerank`** *(Terpilih B3–B6)* | **0,6889** | **0,7222** | **0,5667** | **0,6333** | **0,6180** | **0,6026** | 3.888,61 ms |
 
 ---
 
-## Struktur Repositori
+## 4. Struktur Repositori
 
 ```text
 pkb-jatim-rag-benchmark/
@@ -68,47 +67,48 @@ pkb-jatim-rag-benchmark/
 ├── .env.example
 ├── .gitignore
 ├── Makefile
-├── docs/                  # ADR (001–003), etika & lisensi, pedoman anotasi, & laporan per tahap
-├── configs/               # Konfigurasi YAML terkontrol (base model, A1–A7, B0–B6, produksi)
-├── prompts/               # Prompt registry terversi (v1.0)
-├── data/                  # Korpus mentah*, teks terproses*, index*, benchmark, human review, red-team
-├── src/                   # Kode modular: ingestion, retrieval, rag, training, evaluation, observability
-├── experiments/           # Runner B0–B6, ablasi A1–A7, repeatability, log hasil, & notebook analisis
-├── app/                   # Backend FastAPI, UI frontend, & artefak demo (Tahap 7)
-└── tests/                 # Unit test otomatis (pytest)
+├── docs/
+│   ├── adr/                    # ADR 001 (Embedding/FAISS), ADR 002 (Base LLM & LoRA), ADR 003 (Final)
+│   ├── annotation_guidelines.md
+│   ├── ethics_and_licensing.md
+│   └── final_report/           # Indeks & laporan Markdown tiap tahap (README.md + tahap_1..5.md)
+├── configs/                    # YAML terkontrol: base_model, chunking_a1, retrieval_a2, systems/, ablations/
+├── prompts/                    # Prompt registry terversi v1.0 (b0..agent_system)
+├── data/                       # Register & manifest SHA-256, benchmark 200 query, human_review, redteam
+├── src/                        # Kode modular: ingestion, retrieval, rag, training, evaluation, observability
+├── experiments/                # colab_stage4_runner.ipynb, run_b0_to_b6.py, run_ablations.py, runs/, analysis/
+├── app/                        # Backend FastAPI, UI frontend, & demo artifacts (Tahap 7)
+└── tests/                      # 23 unit test otomatis (pytest)
 ```
 
-> \*Catatan Git: Berkas biner berukuran besar (`data/raw/documents/`, `data/processed/*/*.jsonl`, `data/indexes/*/*.index`, `*.pkl`) dikecualikan melalui `.gitignore` agar repositori tetap ringan. Seluruh register metadata, manifest SHA-256, statistik chunking, dan manifest index tetap dilacak di Git sehingga korpus & index dapat direproduksi ulang 100% menggunakan perintah di bawah.
+> **Catatan Git:** Berkas biner berukuran besar (`data/raw/documents/`, `data/processed/*/*.jsonl`, `data/indexes/*/*.index`, `*.pkl`, bobot adapter mentah) dikecualikan melalui `.gitignore` agar repositori tetap ringan, sementara seluruh register metadata, manifest SHA-256, statistik chunk/index, dan hasil evaluasi dilacak penuh di Git.
 
 ---
 
-## Cara Menjalankan & Mereproduksi Pipeline
+## 5. Perintah Cepat Reproduksi Lokal
 
-### 1. Instalasi Dependensi
 ```bash
+# Install dependensi & jalankan seluruh 23 unit test
 pip install -e ".[dev]"
-```
+pytest -v
 
-### 2. Reproduksi Tahap 1 — Corpus Collection
-```bash
+# Tahap 1–3: Korpus, Ekstraksi, Chunking A1, & Vector DB FAISS
 python -m src.ingestion.downloader --delay 0.35 --max-docs 380
-```
-
-### 3. Reproduksi Tahap 2 — Ekstraksi, Chunking A1, & Unit Test
-```bash
 python -m src.ingestion.pdf_parser
 python -m src.ingestion.chunkers --config configs/chunking_a1.yaml
-pytest tests/test_chunkers.py -v
-python -m experiments.run_ablations --ablation a1_stage2_prelim
-```
-
-### 4. Reproduksi Tahap 3 — Vector DB (FAISS) & Verifikasi A2
-```bash
 python -m src.retrieval.retriever_pipeline --variants fixed,heading_aware,hierarchical
-python -m experiments.run_ablations --ablation a2_stage3_prelim --variant heading_aware
+
+# Evaluasi resmi A1 & A2 pada dev.jsonl
+python -m experiments.run_ablations --ablation a1_a2_dev
+
+# Siapkan dataset SFT anti-leakage (hanya dari train.jsonl)
+python -m src.training.prepare_sft_data
+
+# Uji cepat B0–B6 via Ollama lokal (setelah `ollama pull qwen2.5:1.5b`)
+python -m experiments.run_b0_to_b6 --backend ollama --split dev --systems b3,b4,b6 --limit 10
 ```
 
 ---
 
-## Lisensi & Etika
-Seluruh dokumen regulasi dalam korpus merupakan dokumen publik resmi Pemerintah Republik Indonesia / Pemerintah Provinsi Jawa Timur (Pasal 43 UU No. 28/2014 tentang Hak Cipta & UU No. 14/2008 tentang KIP) yang dikumpulkan secara etis untuk keperluan riset akademik. Lihat rincian lengkap pada [docs/ethics_and_licensing.md](docs/ethics_and_licensing.md).
+## 6. Lisensi & Etika
+Seluruh dokumen regulasi dalam korpus merupakan dokumen publik resmi Pemerintah RI / Pemerintah Provinsi Jawa Timur (Pasal 43 UU No. 28/2014 tentang Hak Cipta & UU No. 14/2008 tentang KIP) untuk keperluan riset akademik. Detail lengkap pada [docs/ethics_and_licensing.md](docs/ethics_and_licensing.md).

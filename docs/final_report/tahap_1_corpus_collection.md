@@ -146,3 +146,12 @@ Seluruh keluaran Tahap 1 tersimpan di dalam workspace `d:/Semester 5/NLP/pkb-jat
 1. **Penambahan Opsional (Manual Terkurasi)**: Jika penelitian membutuhkan teks lengkap PDF untuk Pergub Jatim terbaru yang saat ini hanya tersedia di portal berproteksi Cloudflare (`jdih.jatimprov.go.id` / `peraturan.bpk.go.id`)—seperti **Pergub Jatim No. 34/2024** (Juklak Pemungutan Pajak Daerah), **Pergub Jatim No. 40/2024**, dan **Pergub Jatim No. 12/2025** (Dasar Pengenaan PKB/BBNKB/PAB)—dokumen tersebut dapat diunduh manual melalui browser, diletakkan di `data/raw/documents/pergub_jatim/<tahun>/`, lalu didaftarkan ke `source_register.csv` dan di-rehash ke `corpus_manifest.sha256`.
 2. **Verifikasi 17 Perda Historis**: 17 Perda lama yang berstatus `perlu_verifikasi` (sebagian besar Perda tahun 1980–2012) dapat ditinjau cepat saat Tahap 2/Tahap 5 agar klasifikasi status keberlakuannya 100% tuntas.
 3. **Kesiapan Tahap 2**: Korpus mentah sudah siap diproses pada **Tahap 2 — Document Processing & Eksperimen A1 (Chunking)** melalui `src/ingestion/pdf_parser.py` dan `src/ingestion/chunkers.py`.
+
+---
+
+## 6. Kesimpulan & Keputusan yang Diambil
+
+- **Keputusan Korpus:** Korpus resmi dikunci pada **308 dokumen unik** (`152 PDF` + `156 HTML`) dari 4 portal pemerintah terbuka yang mengizinkan crawling etis, sehingga target minimal ≥ 300 dokumen terpenuhi tanpa melanggar proteksi anti-bot.
+- **Keputusan Integritas & Status Hukum:** Seluruh berkas tercatat lengkap pada `data/raw/source_register.csv` dan `data/raw/corpus_manifest.sha256` (`0 error`), serta mencakup variasi status (`berlaku`, `diubah`, `dicabut`, `berlaku_periodik`) agar sistem RAG dapat diuji terhadap perubahan regulasi (mis. UU 28/2009 → UU 1/2022; Perda Jatim 9/2010 → Perda 8/2023 → Perubahan Perda 3/2026).
+- **Lanjut ke Tahap 2:** Seluruh 308 berkas diteruskan sebagai input tunggal untuk ekstraksi teks dan eksperimen chunking A1.
+

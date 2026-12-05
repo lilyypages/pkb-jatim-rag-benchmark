@@ -125,9 +125,29 @@ def prepare_sft_dataset(config_path: Path | str = "configs/ablations/a4_lora.yam
         for ex in sft_examples:
             f.write(json.dumps(ex, ensure_ascii=False) + "\n")
 
+    # Split internal 85% train / 15% val KHUSUS dari train.jsonl untuk pantau val_loss QLoRA (0 leakage ke dev/test)
+    val_count = max(6, int(round(len(sft_examples) * 0.15)))
+    val_indices = set(range(0, len(sft_examples), max(1, len(sft_examples) // val_count)))
+    val_examples = [ex for i, ex in enumerate(sft_examples) if i in val_indices][:val_count]
+    val_qids = {ex["qid"] for ex in val_examples}
+    tr_examples = [ex for ex in sft_examples if ex["qid"] not in val_qids]
+
+    tr_path = out_path.parent / "sft_qlora_train.jsonl"
+    val_path = out_path.parent / "sft_qlora_val.jsonl"
+    with tr_path.open("w", encoding="utf-8") as f:
+        for ex in tr_examples:
+            f.write(json.dumps(ex, ensure_ascii=False) + "\n")
+    with val_path.open("w", encoding="utf-8") as f:
+        for ex in val_examples:
+            f.write(json.dumps(ex, ensure_ascii=False) + "\n")
+
     summary = {
         "output_path": out_path.as_posix(),
+        "qlora_train_path": tr_path.as_posix(),
+        "qlora_val_path": val_path.as_posix(),
         "num_sft_examples": len(sft_examples),
+        "qlora_train_count": len(tr_examples),
+        "qlora_val_count": len(val_examples),
         "answerable_examples": sum(1 for r in train_rows if not r.get("unanswerable")),
         "unanswerable_examples": sum(1 for r in train_rows if r.get("unanswerable")),
         "leakage_check": "PASSED (0 overlap with dev.jsonl & test_locked.jsonl)",

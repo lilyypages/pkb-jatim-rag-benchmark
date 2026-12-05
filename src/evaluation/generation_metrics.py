@@ -117,6 +117,7 @@ def aggregate_generation_metrics(rows: list[dict[str, Any]]) -> dict[str, float]
         "unsupported_claim_rate": _avg(answerable_rows, "unsupported_claim_rate"),
         "answer_f1": _avg(answerable_rows, "answer_f1"),
         "false_refusal_rate": _avg(answerable_rows, "false_refusal"),
+        "false_confident_rate": _avg(unans_rows, "hallucinated_on_unanswerable"),
         "unanswerable_abstain_rate": _avg(unans_rows, "abstain_accuracy"),
         "overall_abstain_accuracy": _avg(rows, "abstain_accuracy"),
     }
