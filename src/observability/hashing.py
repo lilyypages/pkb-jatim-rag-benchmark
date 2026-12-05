@@ -84,8 +84,17 @@ def verify_sha256_manifest(
             continue
         actual_hash = sha256_file(target)
         if actual_hash.lower() != expected_hash.lower():
-            errors.append(
-                f"Hash tidak cocok untuk {rel_path}: expected={expected_hash}, actual={actual_hash}"
-            )
+            # Toleransi khusus perbedaan line-ending Git lintas OS (Windows CRLF vs Linux LF) pada file teks
+            matched_eol = False
+            if target.suffix.lower() in {".json", ".jsonl", ".txt", ".csv"}:
+                raw = target.read_bytes()
+                lf_bytes = raw.replace(b"\r\n", b"\n")
+                crlf_bytes = lf_bytes.replace(b"\n", b"\r\n")
+                if expected_hash.lower() in {sha256_bytes(lf_bytes).lower(), sha256_bytes(crlf_bytes).lower()}:
+                    matched_eol = True
+            if not matched_eol:
+                errors.append(
+                    f"Hash tidak cocok untuk {rel_path}: expected={expected_hash}, actual={actual_hash}"
+                )
 
     return len(errors) == 0, errors

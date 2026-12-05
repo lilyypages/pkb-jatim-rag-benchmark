@@ -49,6 +49,11 @@ data/indexes/hierarchical/*
 experiments/models/lora_adapters/*
 !experiments/models/lora_adapters/.gitkeep
 
+# Temporary Colab transfer bundles
+colab_data_bundle.zip
+stage4_colab_outputs.zip
+stage4_colab_outputs/
+
 # OS
 .DS_Store
 Thumbs.db

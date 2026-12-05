@@ -154,7 +154,7 @@ def train_lora(
         gradient_accumulation_steps=int(cfg.get("gradient_accumulation_steps", 4)),
         learning_rate=float(cfg.get("learning_rate", 2e-4)),
         weight_decay=0.01,
-        warmup_ratio=0.1,
+        warmup_steps=3,
         lr_scheduler_type="cosine",
         logging_steps=5,
         eval_strategy="epoch",

@@ -28,15 +28,15 @@ Anda **TIDAK perlu copy-paste kode** — semuanya sudah dibungkus dalam 1 notebo
 1. **Buka langsung notebook di Colab** lewat tautan ini (setelah commit Tahap 4 di-push ke GitHub):  
    `https://colab.research.google.com/github/lilyypages/pkb-jatim-rag-benchmark/blob/main/experiments/colab_stage4_runner.ipynb`
 2. Ubah Runtime ke GPU: klik menu **Runtime → Change runtime type → T4 GPU → Save**.
-3. Klik menu **Runtime → Run all** (atau jalankan Cell 1 s.d. Cell 6 berurutan):
+3. Jalankan **Cell 1 s.d. Cell 6** secara berurutan (semua sel sudah **fail-fast**, akan langsung berhenti jika ada kendala sehingga tidak pernah men-zip folder kosong):
    - **Cell 1:** Cek GPU T4, `git clone` repo Anda, install library (`peft`, `bitsandbytes`, `faiss-cpu`, dll.).
-   - **Cell 2:** Siapkan index FAISS & BM25. Secara default (`USE_GOOGLE_DRIVE = False`), Colab otomatis membangun ulang index di GPU T4 hanya dalam **~3–5 menit** tanpa perlu upload apa pun ke Drive! *(Opsional: kalau sudah upload `data/indexes/` ke Drive, tinggal ubah `USE_GOOGLE_DRIVE = True` supaya cuma 10 detik).*
+   - **Cell 2:** Klik tombol **`Choose Files`** lalu upload **`colab_data_bundle.zip`** (27.9 MB, sudah disiapkan di folder root proyek laptop Anda). Colab otomatis mengekstrak index FAISS yang 100% identik dengan laptop + membangun ulang `bm25.pkl` dalam ~3 detik! *(Opsional: simpan `colab_data_bundle.zip` di Google Drive `MyDrive/` lalu ubah `USE_GOOGLE_DRIVE = True` jika tidak ingin upload ulang).*
    - **Cell 3:** Buat SFT data anti-leakage (`sft_qlora_train.jsonl` + `sft_qlora_val.jsonl`) lalu latih adapter **QLoRA 4-bit** (~3–4 menit).
    - **Cell 4:** Jalankan perbandingan utama **B0–B6** pada `dev.jsonl` (50 query, 100% seragam backend `huggingface`).
    - **Cell 5:** Jalankan ablasi terkontrol **A3, A6, A4, A5, A7** pada `dev.jsonl`.
-   - **Cell 6:** Cetak tabel ringkasan Markdown di layar + otomatis mengunduh file **`stage4_colab_outputs.zip`** ke laptop Anda!
+   - **Cell 6:** Verifikasi semua file output lengkap, cetak tabel ringkasan Markdown di layar, + otomatis mengunduh file **`stage4_colab_outputs.zip`** ke laptop Anda!
 4. **Pindahkan hasil ke laptop Anda:**
-   - Ekstrak `stage4_colab_outputs.zip` langsung ke folder `d:\Semester 5\NLP\pkb-jatim-rag-benchmark\`.
+   - Ekstrak isi `stage4_colab_outputs.zip` langsung ke folder root `d:\Semester 5\NLP\pkb-jatim-rag-benchmark\` (pastikan folder `experiments/` di dalam ZIP menyatu ke `experiments/` di root, bukan membuat subfolder `stage4_colab_outputs/`).
    - Otomatis terisi:
      - `experiments/runs/dev/*_summary.json` & `*_comparison.json` (hasil resmi B0–B6 & A3–A7!)
      - `experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/` (bobot adapter LoRA + `training_logs.json`!)
@@ -45,10 +45,10 @@ Anda **TIDAK perlu copy-paste kode** — semuanya sudah dibungkus dalam 1 notebo
 
 ## 3. Langkah Praktis di Laptop Lokal (Ollama — Untuk Uji Interaktif & Demo Tahap 7)
 
-Anda baru perlu install Ollama saat ingin mencoba tanya-jawab lokal atau masuk **Tahap 7 (App)**:
+> **Catatan:** Ollama **TIDAK memerlukan login atau akun** untuk menjalankan model lokal! Jika aplikasi Ollama meminta sign-in di antarmuka/web, lewati/tutup saja — jalankan langsung lewat PowerShell.
 
 1. Unduh & install Ollama untuk Windows di [https://ollama.com/download](https://ollama.com/download).
-2. Buka PowerShell dan unduh model base tunggal kita (sekali saja, ~1 GB):
+2. Buka **PowerShell baru** (agar PATH `ollama` terdeteksi) dan unduh model base tunggal kita (sekali saja, ~1 GB):
    ```powershell
    ollama pull qwen2.5:1.5b
    ```
