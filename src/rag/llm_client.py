@@ -20,8 +20,9 @@ LOGGER = logging.getLogger("pkb_jatim.llm_client")
 
 
 def estimate_tokens_simple(text: str) -> int:
+    """Estimasi konservatif token BPE Qwen2.5 untuk teks hukum Indonesia (~2.0 token/kata)."""
     words = text.split()
-    return max(1, int(round(len(words) * 1.3))) if words else 0
+    return max(1, int(round(len(words) * 2.0))) if words else 0
 
 
 def extract_json_object(raw_text: str) -> dict[str, Any] | None:
@@ -179,7 +180,16 @@ class LLMClient:
         else:
             formatted = f"{system_prompt or ''}\n\n{prompt}"
 
-        inputs = self._hf_tokenizer(formatted, return_tensors="pt", truncation=True, max_length=4096)
+        # Pastikan panjang prompt tidak pernah memotong pertanyaan atau tag <|im_start|>assistant di ujung kanan
+        max_input_tokens = 12288
+        inputs = self._hf_tokenizer(formatted, return_tensors="pt", truncation=False)
+        if int(inputs["input_ids"].shape[-1]) > max_input_tokens:
+            # Pertahankan 75% awal + 25% akhir (pertanyaan, format JSON, & tag assistant selalu utuh)
+            ids = inputs["input_ids"][0]
+            head_len = int(max_input_tokens * 0.75)
+            tail_len = max_input_tokens - head_len
+            kept_ids = torch.cat([ids[:head_len], ids[-tail_len:]], dim=0).unsqueeze(0)
+            inputs = {"input_ids": kept_ids, "attention_mask": torch.ones_like(kept_ids)}
         device = next(self._hf_model.parameters()).device
         inputs = {k: v.to(device) for k, v in inputs.items()}
         in_tok = int(inputs["input_ids"].shape[-1])

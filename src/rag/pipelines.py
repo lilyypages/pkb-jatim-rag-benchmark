@@ -50,11 +50,11 @@ def pack_context_within_budget(
         block = f"{header}\n{body.strip()}"
         b_tok = estimate_tokens_simple(block)
 
-        if used_tokens + b_tok > budget_tokens and kept:
-            # Potong blok terakhir jika masih ada ruang >= 150 token
+        if used_tokens + b_tok > budget_tokens:
             remaining = budget_tokens - used_tokens
-            if remaining >= 150:
-                max_words = max(40, int(remaining / 1.3))
+            if remaining >= 150 or not kept:
+                budget_for_this = max(remaining, 300) if not kept else remaining
+                max_words = max(40, int(budget_for_this / 2.0))
                 truncated_body = " ".join(body.split()[:max_words]) + " ..."
                 block = f"{header}\n{truncated_body}"
                 blocks.append(block)
