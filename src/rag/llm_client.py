@@ -100,19 +100,9 @@ class LLMClient:
 
         load_kwargs: dict[str, Any] = {"trust_remote_code": True}
         if device == "cuda":
-            try:
-                from transformers import BitsAndBytesConfig
-
-                load_kwargs["quantization_config"] = BitsAndBytesConfig(
-                    load_in_4bit=True,
-                    bnb_4bit_quant_type="nf4",
-                    bnb_4bit_compute_dtype=torch.float16,
-                    bnb_4bit_use_double_quant=True,
-                )
-                load_kwargs["device_map"] = "auto"
-            except Exception:
-                load_kwargs["torch_dtype"] = torch.float16
-                load_kwargs["device_map"] = "auto"
+            # Native float16 untuk inferensi model compact 1.5B (~3.1 GB VRAM, 6x-10x lebih cepat dari 4-bit di T4)
+            load_kwargs["torch_dtype"] = torch.float16
+            load_kwargs["device_map"] = "auto"
         else:
             load_kwargs["torch_dtype"] = torch.float32
 
@@ -120,8 +110,12 @@ class LLMClient:
         if self.lora_adapter_path and Path(self.lora_adapter_path).exists():
             from peft import PeftModel
 
-            LOGGER.info("Memasang adapter LoRA dari %s ...", self.lora_adapter_path)
+            LOGGER.info("Memasang & merge adapter LoRA dari %s ...", self.lora_adapter_path)
             base = PeftModel.from_pretrained(base, self.lora_adapter_path)
+            try:
+                base = base.merge_and_unload()
+            except Exception as exc:
+                LOGGER.warning("merge_and_unload dilewati (%s); lanjut dengan PEFT wrapper.", exc)
         elif self.lora_adapter_path:
             LOGGER.warning("Adapter LoRA tidak ditemukan di %s; menggunakan base model.", self.lora_adapter_path)
 
@@ -199,7 +193,7 @@ class LLMClient:
             gen_kwargs["temperature"] = self.temperature
             gen_kwargs["top_p"] = self.top_p
 
-        with torch.no_grad():
+        with torch.inference_mode():
             out_ids = self._hf_model.generate(**inputs, **gen_kwargs)
 
         new_ids = out_ids[0][in_tok:]

@@ -58,7 +58,7 @@ class EvidenceVerifier:
         elif top_score > 0.1:
             score_signal = min(1.0, top_score)
         else:
-            score_signal = min(1.0, top_score * 50.0)
+            score_signal = min(1.0, max(0.0, top_score * 50.0))
 
         sufficiency = 0.7 * overlap_ratio + 0.3 * score_signal
         return round(min(1.0, max(0.0, sufficiency)), 4)
