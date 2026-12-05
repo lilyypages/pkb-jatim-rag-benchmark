@@ -1,2 +1,20 @@
-# A5: Eksperimen tool calling & guardrails
+# A5: Eksperimen Ablasi Tool Calling & Guardrails (B6 tanpa vs dengan tools)
 ablation_id: a5_tools
+variable_changed: use_tools
+base_system: configs/systems/b6_agentic_guarded.yaml
+variants:
+  - name: A5-1_no_tools
+    overrides:
+      use_tools: false
+      max_tool_calls: 0
+  - name: A5-2_with_guarded_tools
+    overrides:
+      use_tools: true
+      max_tool_calls: 3
+metrics:
+  - tool_correctness
+  - unsafe_call_rate
+  - budget_overrun_rate
+  - groundedness
+  - answer_f1
+  - abstain_accuracy

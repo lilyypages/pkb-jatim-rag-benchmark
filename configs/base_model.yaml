@@ -1,6 +1,24 @@
-# Definisi base LLM tunggal untuk B0-B5 (sampling, seed)
-model_name: ""
+# Definisi Base LLM tunggal untuk B0–B5 (sampling, seed, backend hybrid)
+# Ganti `backend` ke:
+#   - "ollama"            -> inferensi lokal cepat di laptop (Ollama http://localhost:11434/v1)
+#   - "huggingface"       -> inferensi & LoRA di Google Colab T4 GPU / lokal CPU
+#   - "openai_compatible" -> API eksternal (Groq / Gemini OpenAI-compat / OpenRouter)
+#   - "mock"              -> mode deterministik offline untuk unit test & smoke test
+
+backend: ollama
+model_name: Qwen/Qwen2.5-1.5B-Instruct
+ollama_model: qwen2.5:1.5b
+ollama_base_url: http://localhost:11434/v1
+api_base_url: ""
+api_key_env: OPENAI_API_KEY
+
+# Parameter generasi deterministik untuk reproducibility
 temperature: 0.0
 top_p: 1.0
-max_tokens: 1024
+max_tokens: 512
 seed: 42
+timeout_seconds: 120
+
+# Estimasi biaya per 1K token USD (0.0 untuk lokal/Colab open-weights)
+cost_per_1k_input_usd: 0.0
+cost_per_1k_output_usd: 0.0

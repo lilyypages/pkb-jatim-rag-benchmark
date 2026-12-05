@@ -1,3 +1,16 @@
-# B3: Hybrid RAG + Reranker
+# B3: Hybrid RAG (Heading-Aware chunking + Hybrid+Rerank retrieval)
 system_id: b3_hybrid_rag
+description: "Hybrid RAG menggunakan heading-aware chunking (A1-2) dan hybrid_rerank (A2-4)"
 base_model_config: configs/base_model.yaml
+retrieval_config: configs/retrieval_a2.yaml
+prompt_key: rag_answer
+use_retrieval: true
+chunking_variant: heading_aware
+retrieval_method: hybrid_rerank
+top_k: 5
+use_structured_schema: true
+use_verifier: false
+use_adaptive_planner: false
+use_lora_adapter: false
+use_tools: false
+context_budget_tokens: 2000

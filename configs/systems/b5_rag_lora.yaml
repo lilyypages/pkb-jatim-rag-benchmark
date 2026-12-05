@@ -1,3 +1,20 @@
-# B5: RAG + LoRA Fine-Tuned Model
+# B5: RAG + LoRA/QLoRA Fine-Tuned Compact Base Model (A4)
 system_id: b5_rag_lora
+description: "Adaptive Hybrid RAG + adapter LoRA/QLoRA terlatih pada train.jsonl (anti-leakage)"
 base_model_config: configs/base_model.yaml
+retrieval_config: configs/retrieval_a2.yaml
+prompt_key: rag_answer
+planner_prompt_key: query_planner
+verifier_prompt_key: verifier_repair
+use_retrieval: true
+chunking_variant: heading_aware
+retrieval_method: hybrid_rerank
+top_k: 6
+use_structured_schema: true
+use_verifier: true
+max_repair_steps: 1
+use_adaptive_planner: true
+use_lora_adapter: true
+lora_adapter_path: experiments/models/lora_adapters/qwen25_1_5b_pkb_lora
+use_tools: false
+context_budget_tokens: 3500

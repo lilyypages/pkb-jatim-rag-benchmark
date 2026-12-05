@@ -1,2 +1,20 @@
-# A7: Eksperimen context budget
+# A7: Eksperimen Ablasi Context Budget (2k vs 6k token)
 ablation_id: a7_context_budget
+variable_changed: context_budget_tokens
+base_system: configs/systems/b4_adaptive_rag.yaml
+variants:
+  - name: A7-1_budget_2k
+    overrides:
+      context_budget_tokens: 2000
+      top_k: 5
+  - name: A7-2_budget_6k
+    overrides:
+      context_budget_tokens: 6000
+      top_k: 10
+metrics:
+  - groundedness
+  - citation_precision
+  - answer_f1
+  - avg_input_tokens
+  - avg_latency_ms
+  - estimated_cost_usd

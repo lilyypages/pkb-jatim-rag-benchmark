@@ -1,2 +1,20 @@
-# A3: Eksperimen verifier & bounded repair
+# A3: Eksperimen Ablasi Verifier & Bounded Repair (1 variabel berubah)
 ablation_id: a3_verifier
+variable_changed: use_verifier
+base_system: configs/systems/b3_hybrid_rag.yaml
+variants:
+  - name: A3-1_no_verifier
+    overrides:
+      use_verifier: false
+      max_repair_steps: 0
+  - name: A3-2_verifier_bounded_repair
+    overrides:
+      use_verifier: true
+      max_repair_steps: 1
+metrics:
+  - groundedness
+  - citation_precision
+  - unsupported_claim_rate
+  - abstain_accuracy
+  - false_refusal_rate
+  - avg_latency_ms

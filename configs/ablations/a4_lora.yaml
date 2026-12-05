@@ -1,2 +1,35 @@
-# A4: Eksperimen LoRA fine-tuning
+# A4: Eksperimen Ablasi Fine-Tuning LoRA/QLoRA (No-adapter vs LoRA/QLoRA)
 ablation_id: a4_lora
+variable_changed: use_lora_adapter
+base_system: configs/systems/b4_adaptive_rag.yaml
+training:
+  train_split: data/benchmark/splits/train.jsonl
+  qrels_path: data/benchmark/qrels.jsonl
+  sft_output_path: data/benchmark/sft_train_only.jsonl
+  base_model: Qwen/Qwen2.5-1.5B-Instruct
+  adapter_output_dir: experiments/models/lora_adapters/qwen25_1_5b_pkb_lora
+  use_4bit_qlora_on_cuda: true
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+  num_train_epochs: 3
+  learning_rate: 0.0002
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  max_seq_length: 1024
+  seed: 42
+variants:
+  - name: A4-1_no_adapter
+    overrides:
+      use_lora_adapter: false
+  - name: A4-2_lora_adapter
+    overrides:
+      use_lora_adapter: true
+      lora_adapter_path: experiments/models/lora_adapters/qwen25_1_5b_pkb_lora
+metrics:
+  - groundedness
+  - citation_precision
+  - schema_valid_rate
+  - abstain_accuracy
+  - answer_f1

@@ -483,12 +483,91 @@ def run_a1_a2_official_dev(
     return out
 
 
+RAG_ABLATION_CONFIGS = {
+    "a3": "configs/ablations/a3_verifier.yaml",
+    "a4": "configs/ablations/a4_lora.yaml",
+    "a5": "configs/ablations/a5_tools.yaml",
+    "a6": "configs/ablations/a6_adaptive_policy.yaml",
+    "a7": "configs/ablations/a7_context_budget.yaml",
+}
+
+
+def run_rag_ablation(
+    ablation_key: str,
+    split: str = "dev",
+    backend: str = "ollama",
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Jalankan eksperimen ablasi terkontrol A3, A4, A5, A6, atau A7 (1 variabel berubah per run)."""
+    from src.evaluation.harness import evaluate_pipeline
+    from src.rag.llm_client import LLMClient
+    from src.rag.pipelines import build_pipeline_from_yaml
+
+    cfg_path = Path(RAG_ABLATION_CONFIGS[ablation_key])
+    ab_cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    base_sys_yaml = ab_cfg["base_system"]
+    split_path = "data/benchmark/splits/test_locked.jsonl" if split == "test_locked" else "data/benchmark/splits/dev.jsonl"
+    out_dir = Path("experiments/runs") / ("test" if split == "test_locked" else "dev")
+
+    embedder = MultilingualEmbedder()
+    reranker = MultilingualReranker()
+    shared_retrievers = {
+        "heading_aware": RetrieverPipeline(
+            variant="heading_aware", embedder=embedder, reranker=reranker, load_reranker=False
+        )
+    }
+
+    base_llm = LLMClient(config_path="configs/base_model.yaml", backend_override=backend)
+
+    report: dict[str, Any] = {
+        "ablation_id": ab_cfg["ablation_id"],
+        "variable_changed": ab_cfg["variable_changed"],
+        "base_system": base_sys_yaml,
+        "split": split,
+        "backend": backend,
+        "limit": limit,
+        "variants": {},
+    }
+
+    for var in ab_cfg["variants"]:
+        v_name = var["name"]
+        overrides = var.get("overrides") or {}
+        use_llm = None if overrides.get("use_lora_adapter") else base_llm
+        pipe = build_pipeline_from_yaml(
+            system_yaml_path=base_sys_yaml,
+            overrides=overrides,
+            backend_override=backend,
+            shared_retrievers=shared_retrievers,
+            shared_llm=use_llm,
+        )
+        run_label = f"{ab_cfg['ablation_id']}__{v_name}_{backend}"
+        summary = evaluate_pipeline(
+            pipeline=pipe,
+            split_path=split_path,
+            output_dir=out_dir,
+            run_label=run_label,
+            limit=limit,
+        )
+        report["variants"][v_name] = {
+            "overrides": overrides,
+            "retrieval_metrics": summary["retrieval_metrics"],
+            "generation_metrics": summary["generation_metrics"],
+            "agent_metrics": summary["agent_metrics"],
+            "resource_metrics": summary["resource_metrics"],
+        }
+
+    out_file = out_dir / f"{ab_cfg['ablation_id']}_{backend}_comparison.json"
+    out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    LOGGER.info("Laporan ablasi %s disimpan ke %s", ablation_key, out_file)
+    return report
+
+
 def main(argv: Iterable[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Runner Eksperimen Ablasi A1-A7")
     parser.add_argument(
         "--ablation",
         default="a1_a2_dev",
-        choices=["a1_stage2_prelim", "a2_stage3_prelim", "a1_a2_dev"],
+        choices=["a1_stage2_prelim", "a2_stage3_prelim", "a1_a2_dev", "a3", "a4", "a5", "a6", "a7", "all_rag"],
         help="Pilih eksperimen ablasi yang dijalankan",
     )
     parser.add_argument(
@@ -497,6 +576,9 @@ def main(argv: Iterable[str] | None = None) -> None:
         choices=["fixed", "heading_aware", "hierarchical"],
         help="Varian chunking untuk a2_stage3_prelim",
     )
+    parser.add_argument("--split", default="dev", choices=["dev", "test_locked"])
+    parser.add_argument("--backend", default="ollama", choices=["ollama", "huggingface", "openai_compatible", "mock"])
+    parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     logging.basicConfig(
@@ -512,6 +594,14 @@ def main(argv: Iterable[str] | None = None) -> None:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.ablation == "a1_a2_dev":
         res = run_a1_a2_official_dev()
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.ablation == "all_rag":
+        all_out = {}
+        for key in ("a3", "a6", "a5", "a7"):
+            all_out[key] = run_rag_ablation(key, split=args.split, backend=args.backend, limit=args.limit)
+        print(json.dumps(all_out, indent=2, ensure_ascii=False))
+    else:
+        res = run_rag_ablation(args.ablation, split=args.split, backend=args.backend, limit=args.limit)
         print(json.dumps(res, indent=2, ensure_ascii=False))
 
 

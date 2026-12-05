@@ -1,3 +1,19 @@
-# B4: Adaptive RAG dengan Query Planner
+# B4: Adaptive RAG (Query Planner + Casual Query Expansion + Adaptive Policy + Verifier/Repair)
 system_id: b4_adaptive_rag
+description: "Adaptive RAG dengan query classification, query rewriting untuk pertanyaan kasual, metadata filter adaptif, dan verifier/repair (A3 + A6)"
 base_model_config: configs/base_model.yaml
+retrieval_config: configs/retrieval_a2.yaml
+prompt_key: rag_answer
+planner_prompt_key: query_planner
+verifier_prompt_key: verifier_repair
+use_retrieval: true
+chunking_variant: heading_aware
+retrieval_method: hybrid_rerank
+top_k: 6
+use_structured_schema: true
+use_verifier: true
+max_repair_steps: 1
+use_adaptive_planner: true
+use_lora_adapter: false
+use_tools: false
+context_budget_tokens: 3500

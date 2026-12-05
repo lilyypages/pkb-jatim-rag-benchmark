@@ -1,3 +1,20 @@
-# B6: Agentic RAG dengan Tool Calling & Guardrails
+# B6: Guarded Agentic LLM (Adaptive Hybrid RAG + Verifier + Tool Calling + Strict Guardrails)
 system_id: b6_agentic_guarded
+description: "Guarded Agentic RAG dengan tool calling (cek status perda, kalkulator PKB/BBNKB/Opsen, cek temporal) dan input/output guardrails (A5)"
 base_model_config: configs/base_model.yaml
+retrieval_config: configs/retrieval_a2.yaml
+prompt_key: agent_system
+planner_prompt_key: query_planner
+verifier_prompt_key: verifier_repair
+use_retrieval: true
+chunking_variant: heading_aware
+retrieval_method: hybrid_rerank
+top_k: 6
+use_structured_schema: true
+use_verifier: true
+max_repair_steps: 1
+use_adaptive_planner: true
+use_lora_adapter: false
+use_tools: true
+max_tool_calls: 3
+context_budget_tokens: 4000

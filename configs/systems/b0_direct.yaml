@@ -1,3 +1,12 @@
-# B0: Direct LLM tanpa RAG
+# B0: Direct LLM baseline tanpa retrieval
 system_id: b0_direct
+description: "Baseline Direct LLM tanpa retrieval maupun schema ketat"
 base_model_config: configs/base_model.yaml
+prompt_key: b0_direct
+use_retrieval: false
+use_structured_schema: false
+use_verifier: false
+use_adaptive_planner: false
+use_lora_adapter: false
+use_tools: false
+context_budget_tokens: 2000

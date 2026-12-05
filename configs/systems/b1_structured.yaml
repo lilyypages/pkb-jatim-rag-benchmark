@@ -1,3 +1,12 @@
-# B1: Structured Prompting + Few-shot + Abstain
+# B1: Structured Prompting + Few-shot (dari train.jsonl) + Abstain policy tanpa retrieval
 system_id: b1_structured
+description: "Structured Prompting dengan JSON output contract, few-shot anti-leakage (train.jsonl), & kebijakan abstain"
 base_model_config: configs/base_model.yaml
+prompt_key: b1_structured
+use_retrieval: false
+use_structured_schema: true
+use_verifier: false
+use_adaptive_planner: false
+use_lora_adapter: false
+use_tools: false
+context_budget_tokens: 2000
