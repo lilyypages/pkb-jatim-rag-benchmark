@@ -1,0 +1,83 @@
+{
+  "run_label": "b3_hybrid_rag_huggingface",
+  "system_id": "b3_hybrid_rag",
+  "timestamp": "2026-12-06T11:38:02+00:00",
+  "split": "data/benchmark/splits/test_locked.jsonl",
+  "num_queries": 80,
+  "backend": "huggingface",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "seed": 42,
+  "config": {
+    "system_id": "b3_hybrid_rag",
+    "description": "Hybrid RAG menggunakan heading-aware chunking (A1-2) dan hybrid_rerank (A2-4)",
+    "base_model_config": "configs/base_model.yaml",
+    "retrieval_config": "configs/retrieval_a2.yaml",
+    "prompt_key": "rag_answer",
+    "use_retrieval": true,
+    "chunking_variant": "heading_aware",
+    "retrieval_method": "hybrid_rerank",
+    "top_k": 5,
+    "use_structured_schema": true,
+    "use_verifier": false,
+    "use_adaptive_planner": false,
+    "use_lora_adapter": false,
+    "use_tools": false,
+    "context_budget_tokens": 2000
+  },
+  "retrieval_metrics": {
+    "doc_recall_at_5": 0.6315,
+    "doc_recall_at_10": 0.6315,
+    "mrr_at_10": 0.6561,
+    "ndcg_at_10": 0.6056
+  },
+  "generation_metrics": {
+    "schema_valid_rate": 0.6875,
+    "groundedness": 0.6516,
+    "citation_precision": 0.2465,
+    "unsupported_claim_rate": 0.3484,
+    "answer_f1": 0.2753,
+    "false_refusal_rate": 0.0,
+    "false_confident_rate": 0.7778,
+    "unanswerable_abstain_rate": 0.2222,
+    "overall_abstain_accuracy": 0.9125
+  },
+  "agent_metrics": {
+    "tool_correctness": 0.6,
+    "unsafe_call_rate": 0.0,
+    "budget_overrun_rate": 0.0,
+    "avg_tool_calls": 0.0
+  },
+  "style_breakdown": {
+    "formal": {
+      "schema_valid_rate": 0.5833,
+      "groundedness": 0.6842,
+      "citation_precision": 0.3488,
+      "unsupported_claim_rate": 0.3158,
+      "answer_f1": 0.3139,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 0.8,
+      "unanswerable_abstain_rate": 0.2,
+      "overall_abstain_accuracy": 0.9167
+    },
+    "casual_non_detail": {
+      "schema_valid_rate": 0.8438,
+      "groundedness": 0.6016,
+      "citation_precision": 0.0893,
+      "unsupported_claim_rate": 0.3984,
+      "answer_f1": 0.2159,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 0.75,
+      "unanswerable_abstain_rate": 0.25,
+      "overall_abstain_accuracy": 0.9062
+    }
+  },
+  "resource_metrics": {
+    "avg_latency_ms": 10860.4,
+    "p95_latency_ms": 14246.17,
+    "avg_input_tokens": 3293.1,
+    "avg_output_tokens": 287.3,
+    "avg_context_tokens": 1917.9,
+    "total_estimated_cost_usd": 0.0,
+    "wall_clock_seconds": 868.89
+  }
+}

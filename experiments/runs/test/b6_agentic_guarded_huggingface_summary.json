@@ -1,0 +1,87 @@
+{
+  "run_label": "b6_agentic_guarded_huggingface",
+  "system_id": "b6_agentic_guarded",
+  "timestamp": "2026-12-06T13:23:27+00:00",
+  "split": "data/benchmark/splits/test_locked.jsonl",
+  "num_queries": 80,
+  "backend": "huggingface",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "seed": 42,
+  "config": {
+    "system_id": "b6_agentic_guarded",
+    "description": "Guarded Agentic RAG dengan tool calling (cek status perda, kalkulator PKB/BBNKB/Opsen, cek temporal) dan input/output guardrails (A5)",
+    "base_model_config": "configs/base_model.yaml",
+    "retrieval_config": "configs/retrieval_a2.yaml",
+    "prompt_key": "agent_system",
+    "planner_prompt_key": "query_planner",
+    "verifier_prompt_key": "verifier_repair",
+    "use_retrieval": true,
+    "chunking_variant": "heading_aware",
+    "retrieval_method": "hybrid_rerank",
+    "top_k": 6,
+    "use_structured_schema": true,
+    "use_verifier": true,
+    "max_repair_steps": 1,
+    "use_adaptive_planner": true,
+    "use_lora_adapter": false,
+    "use_tools": true,
+    "max_tool_calls": 3,
+    "context_budget_tokens": 4000
+  },
+  "retrieval_metrics": {
+    "doc_recall_at_5": 0.7019,
+    "doc_recall_at_10": 0.716,
+    "mrr_at_10": 0.704,
+    "ndcg_at_10": 0.6586
+  },
+  "generation_metrics": {
+    "schema_valid_rate": 0.425,
+    "groundedness": 0.6019,
+    "citation_precision": 0.5563,
+    "unsupported_claim_rate": 0.3981,
+    "answer_f1": 0.2693,
+    "false_refusal_rate": 0.0,
+    "false_confident_rate": 0.0,
+    "unanswerable_abstain_rate": 1.0,
+    "overall_abstain_accuracy": 1.0
+  },
+  "agent_metrics": {
+    "tool_correctness": 0.8875,
+    "unsafe_call_rate": 0.0,
+    "budget_overrun_rate": 0.0,
+    "avg_tool_calls": 0.53
+  },
+  "style_breakdown": {
+    "formal": {
+      "schema_valid_rate": 0.5,
+      "groundedness": 0.64,
+      "citation_precision": 0.6512,
+      "unsupported_claim_rate": 0.36,
+      "answer_f1": 0.2987,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 0.0,
+      "unanswerable_abstain_rate": 1.0,
+      "overall_abstain_accuracy": 1.0
+    },
+    "casual_non_detail": {
+      "schema_valid_rate": 0.3125,
+      "groundedness": 0.5433,
+      "citation_precision": 0.4107,
+      "unsupported_claim_rate": 0.4567,
+      "answer_f1": 0.2241,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 0.0,
+      "unanswerable_abstain_rate": 1.0,
+      "overall_abstain_accuracy": 1.0
+    }
+  },
+  "resource_metrics": {
+    "avg_latency_ms": 13487.95,
+    "p95_latency_ms": 24941.37,
+    "avg_input_tokens": 5276.9,
+    "avg_output_tokens": 335.1,
+    "avg_context_tokens": 2978.2,
+    "total_estimated_cost_usd": 0.0,
+    "wall_clock_seconds": 1079.12
+  }
+}

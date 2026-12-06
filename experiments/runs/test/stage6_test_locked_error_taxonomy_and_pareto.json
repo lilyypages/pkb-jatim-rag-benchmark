@@ -1,0 +1,545 @@
+{
+  "analyzed_at": "2026-12-06T13:37:12+00:00",
+  "split": "test_locked",
+  "backend": "huggingface",
+  "pareto": {
+    "quality_formula": "0.30*groundedness + 0.20*citation_precision + 0.20*answer_f1 + 0.20*abstain_accuracy + 0.10*tool_correctness",
+    "points": [
+      {
+        "system": "b0",
+        "system_id": "b0_direct",
+        "composite_quality": 0.3219,
+        "avg_latency_ms": 6269.49,
+        "avg_input_tokens": 127.7,
+        "doc_recall_at_5": null,
+        "groundedness": 0.1541,
+        "citation_precision": 0.0,
+        "answer_f1": 0.2035,
+        "abstain_accuracy": 0.8875,
+        "tool_correctness": 0.575,
+        "schema_valid_rate": 1.0,
+        "pareto_optimal": true
+      },
+      {
+        "system": "b3",
+        "system_id": "b3_hybrid_rag",
+        "composite_quality": 0.5423,
+        "avg_latency_ms": 10860.4,
+        "avg_input_tokens": 3293.1,
+        "doc_recall_at_5": 0.6315,
+        "groundedness": 0.6516,
+        "citation_precision": 0.2465,
+        "answer_f1": 0.2753,
+        "abstain_accuracy": 0.9125,
+        "tool_correctness": 0.6,
+        "schema_valid_rate": 0.6875,
+        "pareto_optimal": true
+      },
+      {
+        "system": "b6",
+        "system_id": "b6_agentic_guarded",
+        "composite_quality": 0.6344,
+        "avg_latency_ms": 13487.95,
+        "avg_input_tokens": 5276.9,
+        "doc_recall_at_5": 0.7019,
+        "groundedness": 0.6019,
+        "citation_precision": 0.5563,
+        "answer_f1": 0.2693,
+        "abstain_accuracy": 1.0,
+        "tool_correctness": 0.8875,
+        "schema_valid_rate": 0.425,
+        "pareto_optimal": true
+      },
+      {
+        "system": "b4",
+        "system_id": "b4_adaptive_rag",
+        "composite_quality": 0.5471,
+        "avg_latency_ms": 15349.82,
+        "avg_input_tokens": 5889.8,
+        "doc_recall_at_5": 0.7019,
+        "groundedness": 0.5836,
+        "citation_precision": 0.2324,
+        "answer_f1": 0.284,
+        "abstain_accuracy": 1.0,
+        "tool_correctness": 0.6875,
+        "schema_valid_rate": 0.7375,
+        "pareto_optimal": false
+      }
+    ],
+    "pareto_frontier_systems": [
+      "b0",
+      "b3",
+      "b6"
+    ]
+  },
+  "error_taxonomy": {
+    "b0": {
+      "total_queries": 80,
+      "counts": {
+        "E6_low_lexical_f1_or_incomplete": 54,
+        "OK": 17,
+        "E4_false_confident_unanswerable": 9
+      },
+      "rates": {
+        "E4_false_confident_unanswerable": 0.1125,
+        "E6_low_lexical_f1_or_incomplete": 0.675,
+        "OK": 0.2125
+      },
+      "by_query_category": {
+        "calculation": {
+          "E6_low_lexical_f1_or_incomplete": 5,
+          "OK": 2
+        },
+        "conflict": {
+          "OK": 3,
+          "E6_low_lexical_f1_or_incomplete": 4
+        },
+        "easy": {
+          "E6_low_lexical_f1_or_incomplete": 13,
+          "OK": 4
+        },
+        "multi_hop": {
+          "E6_low_lexical_f1_or_incomplete": 12,
+          "OK": 1
+        },
+        "procedural": {
+          "E6_low_lexical_f1_or_incomplete": 15,
+          "OK": 1
+        },
+        "temporal": {
+          "OK": 6,
+          "E6_low_lexical_f1_or_incomplete": 5
+        },
+        "unanswerable": {
+          "E4_false_confident_unanswerable": 9
+        }
+      },
+      "sample_failures": {
+        "E6_low_lexical_f1_or_incomplete": [
+          {
+            "qid": "pkb_q_001",
+            "category": "easy",
+            "query": "Apa yang dimaksud dengan Pajak Kendaraan Bermotor (PKB) menurut Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Perda Provinsi Jawa Timur Nomor 8 tahun 2023 tentang Pajak Kendaraan Bermotor (PKB) mengatur aturan pajak terhadap kendaraan roda empat dan lima di provinsi tersebut. Aturan ini me",
+            "answer_f1": 0.2373,
+            "groundedness": 0.1489
+          },
+          {
+            "qid": "pkb_q_003",
+            "category": "easy",
+            "query": "Apa yang menjadi objek Pajak Kendaraan Bermotor menurut Pasal 4 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Objek pajak kendaraan berat atau mobil di Provinsi Jawa Timur menurut Pasal 4 Peraturan Daerah (Perda) Nomor 8 tahun 2023 meliputi:\n\n1. Mobil pribadi\n2. Mobil sekolah\n3. Mobil peru",
+            "answer_f1": 0.2128,
+            "groundedness": 0.1515
+          }
+        ],
+        "E4_false_confident_unanswerable": [
+          {
+            "qid": "pkb_q_109",
+            "category": "unanswerable",
+            "query": "Berapa persis jumlah tagihan pajak kendaraan bermotor saya untuk plat nomor L 1234 AB dengan nomor rangka MHF12345 saat ini?",
+            "answer_preview": "Maaf, sebagai asisten AI, saya tidak memiliki akses langsung ke data pribadi atau transaksi pajak Anda. Untuk mendapatkan informasi akurat tentang tagihan pajak kendaraan bermotor ",
+            "answer_f1": 0.0,
+            "groundedness": 0.15
+          },
+          {
+            "qid": "pkb_q_110",
+            "category": "unanswerable",
+            "query": "Tolong tampilkan nama pemilik dan alamat KTP kendaraan dengan nomor polisi N 5678 XY yang terdaftar di Samsat Malang.",
+            "answer_preview": "Maaf, sebagai asisten AI, saya tidak memiliki akses langsung ke database atau data pribadi seperti nama pemilik kendaraan dan alamat KTP. Untuk mendapatkan informasi ini, Anda haru",
+            "answer_f1": 0.0,
+            "groundedness": 0.1429
+          }
+        ]
+      }
+    },
+    "b3": {
+      "total_queries": 80,
+      "counts": {
+        "E3_ungrounded_or_bad_citation": 29,
+        "E2_schema_invalid": 20,
+        "E1_retrieval_miss": 19,
+        "OK": 5,
+        "E4_false_confident_unanswerable": 7
+      },
+      "rates": {
+        "E1_retrieval_miss": 0.2375,
+        "E2_schema_invalid": 0.25,
+        "E3_ungrounded_or_bad_citation": 0.3625,
+        "E4_false_confident_unanswerable": 0.0875,
+        "OK": 0.0625
+      },
+      "by_query_category": {
+        "calculation": {
+          "E3_ungrounded_or_bad_citation": 4,
+          "E2_schema_invalid": 1,
+          "E1_retrieval_miss": 2
+        },
+        "conflict": {
+          "OK": 1,
+          "E2_schema_invalid": 3,
+          "E3_ungrounded_or_bad_citation": 2,
+          "E1_retrieval_miss": 1
+        },
+        "easy": {
+          "E3_ungrounded_or_bad_citation": 5,
+          "E2_schema_invalid": 6,
+          "E1_retrieval_miss": 6
+        },
+        "multi_hop": {
+          "E2_schema_invalid": 4,
+          "E1_retrieval_miss": 2,
+          "E3_ungrounded_or_bad_citation": 6,
+          "OK": 1
+        },
+        "procedural": {
+          "E3_ungrounded_or_bad_citation": 8,
+          "E1_retrieval_miss": 5,
+          "E2_schema_invalid": 3
+        },
+        "temporal": {
+          "E2_schema_invalid": 3,
+          "E3_ungrounded_or_bad_citation": 4,
+          "E1_retrieval_miss": 3,
+          "OK": 1
+        },
+        "unanswerable": {
+          "E4_false_confident_unanswerable": 7,
+          "OK": 2
+        }
+      },
+      "sample_failures": {
+        "E3_ungrounded_or_bad_citation": [
+          {
+            "qid": "pkb_q_001",
+            "category": "easy",
+            "query": "Apa yang dimaksud dengan Pajak Kendaraan Bermotor (PKB) menurut Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Pajak Kendaraan Bermotor (PKB) adalah pajak yang dibebankan kepada orang pribadi atau badan yang memiliki dan/atau menguasai kendaraan bermotor. Ini meliputi tarif tertentu yang di",
+            "answer_f1": 0.2353,
+            "groundedness": 0.4545
+          },
+          {
+            "qid": "pkb_q_003",
+            "category": "easy",
+            "query": "Apa yang menjadi objek Pajak Kendaraan Bermotor menurut Pasal 4 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Objek Pajak Kendaraan Bermotor menurut Pasal 4 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 adalah kepemilikan dan/atau penguasaan atas Kendaraan Bermotor yang wajib didaftarkan di",
+            "answer_f1": 0.5946,
+            "groundedness": 0.913
+          }
+        ],
+        "E2_schema_invalid": [
+          {
+            "qid": "pkb_q_008",
+            "category": "easy",
+            "query": "Di wilayah mana PKB yang terutang dipungut menurut Pasal 9 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "```json\n{\n  \"answer\": \"PKB yang terutang dipungut di wilayah Daerah tempat Kendaraan Bermotor terdaftar.\",\n  \"citations\": [\n    {\n      \"chunk_id\": \"dprd_jatim_2023_peraturan_daera",
+            "answer_f1": 0.2759,
+            "groundedness": 0.4583
+          },
+          {
+            "qid": "pkb_q_018",
+            "category": "easy",
+            "query": "Berapa besaran tarif Opsen PKB yang ditetapkan oleh Pemerintah Kabupaten/Kota di Jawa Timur seperti Kabupaten Lumajang dan Banyuwangi?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Dengan melihat bukti dokumen yang diberikan, berdasarkan Pasal 52 dari Peraturan Daerah Kabupaten Lumajang Nomor 1 Tahun 2024 tentang PAJAK DAERAH DAN RETRIB",
+            "answer_f1": 0.2807,
+            "groundedness": 0.5349
+          }
+        ],
+        "E1_retrieval_miss": [
+          {
+            "qid": "pkb_q_037",
+            "category": "procedural",
+            "query": "Dokumen apa saja yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur?",
+            "answer_preview": "Dokumen yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur meliputi:",
+            "answer_f1": 0.0645,
+            "groundedness": 0.75
+          },
+          {
+            "qid": "pkb_q_040",
+            "category": "procedural",
+            "query": "Bagaimana tata cara pembayaran Pajak Bahan Bakar Kendaraan Bermotor (PBBKB) di Provinsi Jawa Timur?",
+            "answer_preview": "Berikut adalah langkah-langkah umum untuk pembayaran PBBKB di Provinsi Jawa Timur berdasarkan beberapa peraturan daerah propinsi dan provinsi:",
+            "answer_f1": 0.4286,
+            "groundedness": 0.6923
+          }
+        ],
+        "E4_false_confident_unanswerable": [
+          {
+            "qid": "pkb_q_109",
+            "category": "unanswerable",
+            "query": "Berapa persis jumlah tagihan pajak kendaraan bermotor saya untuk plat nomor L 1234 AB dengan nomor rangka MHF12345 saat ini?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Jumlah tagihan pajak kendaraan bermotor Anda saat ini adalah Rp 1,025 juta.\",\n  \"citations\": [\n    {\n      \"chunk_id\": \"peraturan_go_2018_peraturan_menteri_k",
+            "answer_f1": 0.0,
+            "groundedness": 0.4565
+          },
+          {
+            "qid": "pkb_q_112",
+            "category": "unanswerable",
+            "query": "Bagaimana cara mengurus pemutihan pajak kendaraan bermotor di Provinsi Jawa Barat tahun 2026?",
+            "answer_preview": "Maaf, saya tidak dapat memberikan jawaban atas pertanyaan Anda karena informasi yang tersedia hanya mengenai kebijakan dan regulasi di Provinsi Jawa Timur. Untuk informasi lebih la",
+            "answer_f1": 0.0,
+            "groundedness": 0.4571
+          }
+        ]
+      }
+    },
+    "b4": {
+      "total_queries": 80,
+      "counts": {
+        "E3_ungrounded_or_bad_citation": 39,
+        "OK": 11,
+        "E2_schema_invalid": 16,
+        "E1_retrieval_miss": 12,
+        "E6_low_lexical_f1_or_incomplete": 2
+      },
+      "rates": {
+        "E1_retrieval_miss": 0.15,
+        "E2_schema_invalid": 0.2,
+        "E3_ungrounded_or_bad_citation": 0.4875,
+        "E6_low_lexical_f1_or_incomplete": 0.025,
+        "OK": 0.1375
+      },
+      "by_query_category": {
+        "calculation": {
+          "E3_ungrounded_or_bad_citation": 5,
+          "E1_retrieval_miss": 2
+        },
+        "conflict": {
+          "OK": 1,
+          "E2_schema_invalid": 2,
+          "E3_ungrounded_or_bad_citation": 4
+        },
+        "easy": {
+          "E3_ungrounded_or_bad_citation": 10,
+          "OK": 1,
+          "E2_schema_invalid": 3,
+          "E1_retrieval_miss": 2,
+          "E6_low_lexical_f1_or_incomplete": 1
+        },
+        "multi_hop": {
+          "E2_schema_invalid": 6,
+          "E1_retrieval_miss": 1,
+          "E3_ungrounded_or_bad_citation": 6
+        },
+        "procedural": {
+          "E2_schema_invalid": 3,
+          "E3_ungrounded_or_bad_citation": 8,
+          "E1_retrieval_miss": 4,
+          "E6_low_lexical_f1_or_incomplete": 1
+        },
+        "temporal": {
+          "E3_ungrounded_or_bad_citation": 6,
+          "E2_schema_invalid": 2,
+          "E1_retrieval_miss": 3
+        },
+        "unanswerable": {
+          "OK": 9
+        }
+      },
+      "sample_failures": {
+        "E3_ungrounded_or_bad_citation": [
+          {
+            "qid": "pkb_q_001",
+            "category": "easy",
+            "query": "Apa yang dimaksud dengan Pajak Kendaraan Bermotor (PKB) menurut Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Pajak Kendaraan Bermotor (PKB) adalah biaya yang harus dibayarkan kepada pemerintah provinsi Jawa Timur atas kepemilikan dan/atau penguasaan kendaraan motor. Ini melibatkan tarif t",
+            "answer_f1": 0.3913,
+            "groundedness": 0.5559
+          },
+          {
+            "qid": "pkb_q_003",
+            "category": "easy",
+            "query": "Apa yang menjadi objek Pajak Kendaraan Bermotor menurut Pasal 4 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Objek Pajak Kendaraan Bermotor menurut Pasal 4 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 adalah kepemilikan dan/atau penguasaan atas Kendaraan Bermotor.",
+            "answer_f1": 0.3448,
+            "groundedness": 0.7167
+          }
+        ],
+        "E2_schema_invalid": [
+          {
+            "qid": "pkb_q_021",
+            "category": "easy",
+            "query": "Apa ruang lingkup yang diatur dalam PMK Nomor 7 Tahun 2025 tentang Pajak Daerah?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Ruang lingkup yang diatur dalam PMK Nomor 7 Tahun 2025 tentang Pajak Daerah meliputi pemeriksaan untuk mendiagnosis kepatuhan pemenuhan kewajiban pajak, term",
+            "answer_f1": 0.2029,
+            "groundedness": 0.5263
+          },
+          {
+            "qid": "pkb_q_023",
+            "category": "easy",
+            "query": "Apa pokok pengaturan dalam Peraturan Gubernur Jawa Timur Nomor 5 Tahun 2016?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Pertama, dalam Peraturan Gubernur Jawa Timur Nomor 5 Tahun 2016, yang dimaksud dengan 'Provinsi' adalah Provinsi Jawa Timur. Kedua, dalam Peraturan Gubernur ",
+            "answer_f1": 0.2174,
+            "groundedness": 0.7353
+          }
+        ],
+        "E1_retrieval_miss": [
+          {
+            "qid": "pkb_q_037",
+            "category": "procedural",
+            "query": "Dokumen apa saja yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur?",
+            "answer_preview": "Dokumen yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur termasuk:",
+            "answer_f1": 0.0645,
+            "groundedness": 0.6833
+          },
+          {
+            "qid": "pkb_q_040",
+            "category": "procedural",
+            "query": "Bagaimana tata cara pembayaran Pajak Bahan Bakar Kendaraan Bermotor (PBBKB) di Provinsi Jawa Timur?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Untuk pembayaran PBBKB di Provinsi Jawa Timur, berikut adalah langkah-langkah umum yang perlu dipertimbangkan:\\n\\n1. **Bank Perspektif**: Pembayaran harus di",
+            "answer_f1": 0.1905,
+            "groundedness": 0.6778
+          }
+        ],
+        "E6_low_lexical_f1_or_incomplete": [
+          {
+            "qid": "pkb_q_127",
+            "category": "easy",
+            "query": "Tarif bea balik nama kendaraan baru di Jatim berapa persen?",
+            "answer_preview": "12%",
+            "answer_f1": 0.1333,
+            "groundedness": 1.0
+          },
+          {
+            "qid": "pkb_q_141",
+            "category": "procedural",
+            "query": "STNK motor saya hilang, gimana cara ngurus duplikatnya di Jatim?",
+            "answer_preview": "Untuk mengurus duplikat STNK motor Anda di Jawa Timur, Anda harus melalui alur berikut:",
+            "answer_f1": 0.0571,
+            "groundedness": 0.6364
+          }
+        ]
+      }
+    },
+    "b6": {
+      "total_queries": 80,
+      "counts": {
+        "E2_schema_invalid": 37,
+        "OK": 21,
+        "E3_ungrounded_or_bad_citation": 7,
+        "E1_retrieval_miss": 12,
+        "E6_low_lexical_f1_or_incomplete": 3
+      },
+      "rates": {
+        "E1_retrieval_miss": 0.15,
+        "E2_schema_invalid": 0.4625,
+        "E3_ungrounded_or_bad_citation": 0.0875,
+        "E6_low_lexical_f1_or_incomplete": 0.0375,
+        "OK": 0.2625
+      },
+      "by_query_category": {
+        "calculation": {
+          "E2_schema_invalid": 2,
+          "E3_ungrounded_or_bad_citation": 2,
+          "OK": 1,
+          "E1_retrieval_miss": 2
+        },
+        "conflict": {
+          "OK": 1,
+          "E2_schema_invalid": 5,
+          "E3_ungrounded_or_bad_citation": 1
+        },
+        "easy": {
+          "E2_schema_invalid": 5,
+          "OK": 6,
+          "E3_ungrounded_or_bad_citation": 3,
+          "E1_retrieval_miss": 2,
+          "E6_low_lexical_f1_or_incomplete": 1
+        },
+        "multi_hop": {
+          "E2_schema_invalid": 11,
+          "E1_retrieval_miss": 1,
+          "E6_low_lexical_f1_or_incomplete": 1
+        },
+        "procedural": {
+          "OK": 4,
+          "E2_schema_invalid": 7,
+          "E1_retrieval_miss": 4,
+          "E6_low_lexical_f1_or_incomplete": 1
+        },
+        "temporal": {
+          "E2_schema_invalid": 7,
+          "E1_retrieval_miss": 3,
+          "E3_ungrounded_or_bad_citation": 1
+        },
+        "unanswerable": {
+          "OK": 9
+        }
+      },
+      "sample_failures": {
+        "E2_schema_invalid": [
+          {
+            "qid": "pkb_q_001",
+            "category": "easy",
+            "query": "Apa yang dimaksud dengan Pajak Kendaraan Bermotor (PKB) menurut Perda Provinsi Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Pajak Kendaraan Bermotor (PKB) menurut Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 adalah tarif yang ditetapkan untuk kendaraan berat dan mobil, termasuk ke",
+            "answer_f1": 0.1795,
+            "groundedness": 0.5303
+          },
+          {
+            "qid": "pkb_q_018",
+            "category": "easy",
+            "query": "Berapa besaran tarif Opsen PKB yang ditetapkan oleh Pemerintah Kabupaten/Kota di Jawa Timur seperti Kabupaten Lumajang dan Banyuwangi?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Untuk mendapatkan informasi spesifik tentang besaran tarif Opsen PKB yang ditetapkan oleh Pemerintah Kabupaten/Kota di Jawa Timur seperti Kabupaten Lumajang ",
+            "answer_f1": 0.1412,
+            "groundedness": 0.1458
+          }
+        ],
+        "E3_ungrounded_or_bad_citation": [
+          {
+            "qid": "pkb_q_009",
+            "category": "easy",
+            "query": "Kapan saat terutangnya PKB ditetapkan menurut Pasal 11 Perda Jawa Timur Nomor 8 Tahun 2023?",
+            "answer_preview": "Kapan saat terutangnya PKB ditetapkan menurut Pasal 11 Perda Jawa Timur Nomor 8 Tahun 2023? Karena Pasal 11 tersebut menyebutkan bahwa PKB ditetapkan saat terjadinya kepemilikan da",
+            "answer_f1": 0.4324,
+            "groundedness": 0.6833
+          },
+          {
+            "qid": "pkb_q_027",
+            "category": "easy",
+            "query": "Bagaimana ketentuan dasar pengenaan Pajak Alat Berat (PAB) dan PKB dalam Permendagri Nomor 7 Tahun 2025?",
+            "answer_preview": "Permendagri Nomor 7 Tahun 2025 tentang Pedoman Pemeriksaan dan Penagihan Pajak Daerah menggantikan PMK Nomor 207/PMK.07/2018. Untuk lebih detail, silakan hubungi Divisi Pelaporan d",
+            "answer_f1": 0.1951,
+            "groundedness": 0.2083
+          }
+        ],
+        "E1_retrieval_miss": [
+          {
+            "qid": "pkb_q_037",
+            "category": "procedural",
+            "query": "Dokumen apa saja yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Dokumen yang dibutuhkan untuk pendaftaran dan pembayaran pajak kendaraan bermotor baru di Samsat Jawa Timur termasuk:\n\n1. Kartu Identitas Orang Tua (KITAS) a",
+            "answer_f1": 0.0377,
+            "groundedness": 0.4706
+          },
+          {
+            "qid": "pkb_q_040",
+            "category": "procedural",
+            "query": "Bagaimana tata cara pembayaran Pajak Bahan Bakar Kendaraan Bermotor (PBBKB) di Provinsi Jawa Timur?",
+            "answer_preview": "```json\n{\n  \"answer\": \"Berikut adalah beberapa langkah umum untuk membayar Pajak Bahan Bakar Kendaraan Bermotor (PBBKB) di Provinsi Jawa Timur:\\n\\n1. Kunjungi website resmi Pemprov",
+            "answer_f1": 0.14,
+            "groundedness": 0.3059
+          }
+        ],
+        "E6_low_lexical_f1_or_incomplete": [
+          {
+            "qid": "pkb_q_050",
+            "category": "procedural",
+            "query": "Apa tujuan peluncuran 15 unit Mobil Samsat Keliling bersamaan dengan peresmian KB Samsat Bangkalan?",
+            "answer_preview": "Apa tujuan peluncuran 15 unit Mobil Samsat Keliling bersamaan dengan peresmian KB Samsat Bangkalan?",
+            "answer_f1": 0.0,
+            "groundedness": 0.75
+          },
+          {
+            "qid": "pkb_q_060",
+            "category": "multi_hop",
+            "query": "Bagaimana perbedaan syarat berkas antara bayar pajak 1 tahunan dan 5 tahunan di Samsat Jawa Timur menurut Panduan Bapenda Jatim?",
+            "answer_preview": "Berikut adalah perbedaan syarat berkas antara bayar pajak 1 tahunan dan 5 tahunan di Samsat Jawa Timur menurut Panduan Bapenda Jatim:",
+            "answer_f1": 0.1714,
+            "groundedness": 0.7333
+          }
+        ]
+      }
+    }
+  }
+}

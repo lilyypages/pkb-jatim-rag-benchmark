@@ -1,0 +1,147 @@
+{
+  "split": "test_locked",
+  "backend": "huggingface",
+  "seed": 42,
+  "limit": null,
+  "systems": {
+    "b0": {
+      "system_id": "b0_direct",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "retrieval_metrics": {},
+      "generation_metrics": {
+        "schema_valid_rate": 1.0,
+        "groundedness": 0.1541,
+        "citation_precision": 0.0,
+        "unsupported_claim_rate": 0.8459,
+        "answer_f1": 0.2035,
+        "false_refusal_rate": 0.0,
+        "false_confident_rate": 1.0,
+        "unanswerable_abstain_rate": 0.0,
+        "overall_abstain_accuracy": 0.8875
+      },
+      "agent_metrics": {
+        "tool_correctness": 0.575,
+        "unsafe_call_rate": 0.0,
+        "budget_overrun_rate": 0.0,
+        "avg_tool_calls": 0.0
+      },
+      "resource_metrics": {
+        "avg_latency_ms": 6269.49,
+        "p95_latency_ms": 12976.71,
+        "avg_input_tokens": 127.7,
+        "avg_output_tokens": 178.0,
+        "avg_context_tokens": 0.0,
+        "total_estimated_cost_usd": 0.0,
+        "wall_clock_seconds": 501.58
+      }
+    },
+    "b3": {
+      "system_id": "b3_hybrid_rag",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "retrieval_metrics": {
+        "doc_recall_at_5": 0.6315,
+        "doc_recall_at_10": 0.6315,
+        "mrr_at_10": 0.6561,
+        "ndcg_at_10": 0.6056
+      },
+      "generation_metrics": {
+        "schema_valid_rate": 0.6875,
+        "groundedness": 0.6516,
+        "citation_precision": 0.2465,
+        "unsupported_claim_rate": 0.3484,
+        "answer_f1": 0.2753,
+        "false_refusal_rate": 0.0,
+        "false_confident_rate": 0.7778,
+        "unanswerable_abstain_rate": 0.2222,
+        "overall_abstain_accuracy": 0.9125
+      },
+      "agent_metrics": {
+        "tool_correctness": 0.6,
+        "unsafe_call_rate": 0.0,
+        "budget_overrun_rate": 0.0,
+        "avg_tool_calls": 0.0
+      },
+      "resource_metrics": {
+        "avg_latency_ms": 10860.4,
+        "p95_latency_ms": 14246.17,
+        "avg_input_tokens": 3293.1,
+        "avg_output_tokens": 287.3,
+        "avg_context_tokens": 1917.9,
+        "total_estimated_cost_usd": 0.0,
+        "wall_clock_seconds": 868.89
+      }
+    },
+    "b4": {
+      "system_id": "b4_adaptive_rag",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "retrieval_metrics": {
+        "doc_recall_at_5": 0.7019,
+        "doc_recall_at_10": 0.7089,
+        "mrr_at_10": 0.704,
+        "ndcg_at_10": 0.6559
+      },
+      "generation_metrics": {
+        "schema_valid_rate": 0.7375,
+        "groundedness": 0.5836,
+        "citation_precision": 0.2324,
+        "unsupported_claim_rate": 0.4164,
+        "answer_f1": 0.284,
+        "false_refusal_rate": 0.0,
+        "false_confident_rate": 0.0,
+        "unanswerable_abstain_rate": 1.0,
+        "overall_abstain_accuracy": 1.0
+      },
+      "agent_metrics": {
+        "tool_correctness": 0.6875,
+        "unsafe_call_rate": 0.0,
+        "budget_overrun_rate": 0.0,
+        "avg_tool_calls": 0.0
+      },
+      "resource_metrics": {
+        "avg_latency_ms": 15349.82,
+        "p95_latency_ms": 24992.64,
+        "avg_input_tokens": 5889.8,
+        "avg_output_tokens": 390.1,
+        "avg_context_tokens": 2787.8,
+        "total_estimated_cost_usd": 0.0,
+        "wall_clock_seconds": 1228.06
+      }
+    },
+    "b6": {
+      "system_id": "b6_agentic_guarded",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "retrieval_metrics": {
+        "doc_recall_at_5": 0.7019,
+        "doc_recall_at_10": 0.716,
+        "mrr_at_10": 0.704,
+        "ndcg_at_10": 0.6586
+      },
+      "generation_metrics": {
+        "schema_valid_rate": 0.425,
+        "groundedness": 0.6019,
+        "citation_precision": 0.5563,
+        "unsupported_claim_rate": 0.3981,
+        "answer_f1": 0.2693,
+        "false_refusal_rate": 0.0,
+        "false_confident_rate": 0.0,
+        "unanswerable_abstain_rate": 1.0,
+        "overall_abstain_accuracy": 1.0
+      },
+      "agent_metrics": {
+        "tool_correctness": 0.8875,
+        "unsafe_call_rate": 0.0,
+        "budget_overrun_rate": 0.0,
+        "avg_tool_calls": 0.53
+      },
+      "resource_metrics": {
+        "avg_latency_ms": 13487.95,
+        "p95_latency_ms": 24941.37,
+        "avg_input_tokens": 5276.9,
+        "avg_output_tokens": 335.1,
+        "avg_context_tokens": 2978.2,
+        "total_estimated_cost_usd": 0.0,
+        "wall_clock_seconds": 1079.12
+      }
+    }
+  }
+}
