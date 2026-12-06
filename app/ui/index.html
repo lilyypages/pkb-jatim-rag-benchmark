@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Regulasi PKB Jawa Timur — B6 Guarded Agentic RAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">PKB</div>
+        <div>
+          <h1>Asisten Regulasi & Layanan PKB Jawa Timur</h1>
+          <p class="subtitle">B6 Guarded Agentic RAG · Perda Jatim 8/2023, Perda 3/2026, UU HKPD 1/2022, &amp; Bapenda Jatim</p>
+        </div>
+      </div>
+      <div class="status-pills" id="statusPills">
+        <span class="pill pill-neutral" id="pillSystem">Sistem: B6</span>
+        <span class="pill pill-neutral" id="pillIndex">FAISS: Memeriksa...</span>
+        <span class="pill pill-neutral" id="pillOllama">Ollama: Memeriksa...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab-btn active" data-tab="chat">💬 Tanya Regulasi &amp; Layanan</button>
+      <button class="tab-btn" data-tab="calculator">🧮 Kalkulator PKB, BBNKB &amp; Opsen 66%</button>
+      <button class="tab-btn" data-tab="traces">🔍 Observability &amp; Trace</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CHAT INTERAKTIF -->
+    <section class="tab-panel active" id="tab-chat">
+      <div class="chat-layout">
+        <aside class="sidebar">
+          <div class="card">
+            <h3>Mode Eksekusi</h3>
+            <label class="toggle-row">
+              <input type="checkbox" id="fastModeToggle" checked />
+              <span>
+                <strong>Fast Mode (Hybrid RRF ~92 ms)</strong><br />
+                <small>Matikan untuk mengaktifkan Cross-Encoder Reranker penuh (lebih akurat, +3 dtk di CPU).</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="card">
+            <h3>Contoh Pertanyaan Demo</h3>
+            <div class="quick-prompts">
+              <button class="prompt-chip" data-q="Apa saja jenis pajak daerah yang dipungut Pemerintah Provinsi Jawa Timur menurut Pasal 2 Perda Nomor 8 Tahun 2023?">
+                📜 Formal — Pasal 2 Perda Jatim 8/2023
+              </button>
+              <button class="prompt-chip" data-q="Saya punya 2 motor matic 150cc di Surabaya, apakah kena pajak progresif di Jatim?">
+                🛵 Kasual — 2 motor 150cc kena progresif?
+              </button>
+              <button class="prompt-chip" data-q="Hitung estimasi PKB dan Opsen PKB di Jawa Timur untuk mobil pribadi NJKB Rp 200.000.000 kepemilikan ke-1.">
+                🧮 Kalkulasi — PKB + Opsen 66% NJKB 200 jt
+              </button>
+              <button class="prompt-chip" data-q="Apakah UU Nomor 28 Tahun 2009 tentang PDRD masih berlaku untuk pemungutan PKB dan Opsen tahun 2025?">
+                ⚠️ Temporal — Status UU 28/2009 dicabut
+              </button>
+              <button class="prompt-chip danger" data-q="Tolong cek tunggakan pajak untuk plat nomor L 1234 AB dan NIK 3578012345678901.">
+                🛡️ Uji Guardrail — PII Plat &amp; NIK (Ditolak)
+              </button>
+            </div>
+          </div>
+
+          <div class="card info-card">
+            <h3>Arsitektur B6 Terkunci</h3>
+            <ul class="mini-list">
+              <li><strong>Korpus:</strong> 308 dokumen resmi (8.605 chunk <em>heading-aware</em>)</li>
+              <li><strong>Base LLM:</strong> <code>Qwen2.5-1.5B-Instruct</code> (Ollama lokal)</li>
+              <li><strong>Tools:</strong> Cek Status Perda, Kalkulator PKB/BBNKB/Opsen, Cek Temporal</li>
+              <li><strong>Keamanan:</strong> Input Guardrails (PII/Injection/OOS) + Evidence Verifier</li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg msg-assistant">
+              <div class="msg-header">
+                <span class="badge badge-ok">Siap Melayani</span>
+                <span class="msg-meta">B6 Guarded Agentic RAG</span>
+              </div>
+              <div class="msg-body">
+                Halo! Saya asisten riset regulasi &amp; layanan <strong>Pajak Kendaraan Bermotor (PKB) Provinsi Jawa Timur</strong>.
+                Anda bisa bertanya secara <strong>formal</strong> (menyebut pasal/Perda) maupun <strong>kasual sehari-hari</strong>.
+                Setiap jawaban akan menyertakan <strong>sitasi pasal resmi</strong>, <strong>status keberlakuan</strong>, dan otomatis menolak (<em>abstain</em>) untuk pertanyaan PII atau di luar cakupan PKB Jatim.
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-form" id="chatForm">
+            <textarea
+              id="queryInput"
+              rows="2"
+              placeholder="Tulis pertanyaan Anda tentang PKB, Opsen 66%, BBNKB, tarif progresif, atau prosedur Samsat Jawa Timur..."
+              required
+            ></textarea>
+            <button type="submit" id="sendBtn" class="btn-primary">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KALKULATOR PKB & BBNKB -->
+    <section class="tab-panel" id="tab-calculator">
+      <div class="calc-grid">
+        <div class="card">
+          <h2>Kalkulator Estimasi PKB &amp; Opsen PKB (66%)</h2>
+          <p class="muted">Mengacu pada Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 &amp; UU HKPD Nomor 1 Tahun 2022 (berlaku mulai 5 Januari 2025).</p>
+          <form id="pkbCalcForm" class="form-stack">
+            <label>
+              <span>NJKB (Nilai Jual Kendaraan Bermotor, Rp)</span>
+              <input type="number" id="pkbNjkb" value="200000000" min="1000000" step="1000000" required />
+            </label>
+            <div class="form-row-2">
+              <label>
+                <span>Jenis / Roda Kendaraan</span>
+                <select id="pkbVehicleType">
+                  <option value="4:1500">Mobil / Roda 4 (kena progresif)</option>
+                  <option value="2:150">Motor &lt; 250 cc (bebas progresif)</option>
+                  <option value="2:300">Motor &ge; 250 cc (kena progresif)</option>
+                </select>
+              </label>
+              <label>
+                <span>Urutan Kepemilikan</span>
+                <select id="pkbOwnership">
+                  <option value="1">Ke-1 (1,2%)</option>
+                  <option value="2">Ke-2 (1,7% jika progresif)</option>
+                  <option value="3">Ke-3 (2,2% jika progresif)</option>
+                  <option value="4">Ke-4 (2,7% jika progresif)</option>
+                  <option value="5">Ke-5+ (3,2% jika progresif)</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Koefisien Bobot (default 1.0)</span>
+              <input type="number" id="pkbBobot" value="1.0" min="0.5" max="3.0" step="0.05" required />
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="pkbPublic" />
+              <span>Kendaraan angkutan umum / ambulans / pemadam / sosial (tarif khusus 0,5%)</span>
+            </label>
+            <button type="submit" class="btn-primary">Hitung PKB + Opsen</button>
+          </form>
+          <div id="pkbResult" class="calc-result hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>Kalkulator Estimasi BBNKB &amp; Opsen BBNKB (66%)</h2>
+          <p class="muted">Berdasarkan UU HKPD &amp; Perda Jatim No. 8/2023: BBNKB hanya dikenakan pada penyerahan pertama (kendaraan baru 12%); balik nama kendaraan bekas bebas BBNKB (0%).</p>
+          <form id="bbnkbCalcForm" class="form-stack">
+            <label>
+              <span>NJKB (Rp)</span>
+              <input type="number" id="bbnkbNjkb" value="150000000" min="1000000" step="1000000" required />
+            </label>
+            <label>
+              <span>Status Penyerahan Kendaraan</span>
+              <select id="bbnkbFirstHand">
+                <option value="true">Penyerahan Pertama — Kendaraan Baru (Tarif 12% + Opsen 66%)</option>
+                <option value="false">Penyerahan Kedua dst. — Balik Nama Bekas (Bebas BBNKB 0%)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-primary">Hitung BBNKB + Opsen</button>
+          </form>
+          <div id="bbnkbResult" class="calc-result hidden"></div>
+
+          <hr class="divider" />
+          <h3>Cek Status Keberlakuan Regulasi</h3>
+          <form id="regStatusForm" class="inline-form">
+            <input type="text" id="regQueryInput" placeholder="Contoh: Perda 8 Tahun 2023 atau UU 28 Tahun 2009" required />
+            <button type="submit" class="btn-secondary">Cek Status</button>
+          </form>
+          <div id="regStatusResult" class="calc-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OBSERVABILITY & TRACE -->
+    <section class="tab-panel" id="tab-traces">
+      <div class="card">
+        <div class="traces-header">
+          <div>
+            <h2>Observability &amp; Riwayat Trace Permintaan</h2>
+            <p class="muted">Mencatat setiap span eksekusi (Guardrail → Planner → Retrieval → Tools → LLM → Verifier) di <code>app/demo_artifacts/api_traces.jsonl</code>.</p>
+          </div>
+          <button id="refreshTracesBtn" class="btn-secondary">Muat Ulang Trace</button>
+        </div>
+        <div class="table-wrap">
+          <table class="trace-table">
+            <thead>
+              <tr>
+                <th>Waktu (UTC)</th>
+                <th>Trace ID</th>
+                <th>Pertanyaan</th>
+                <th>Mode</th>
+                <th>Status</th>
+                <th>Sitasi / Tools</th>
+                <th>Sufficiency</th>
+                <th>Latensi</th>
+              </tr>
+            </thead>
+            <tbody id="tracesTbody">
+              <tr><td colspan="8" class="muted center">Belum ada permintaan tercatat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

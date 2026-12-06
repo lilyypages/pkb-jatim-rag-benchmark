@@ -57,6 +57,8 @@ experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/*
 colab_data_bundle.zip
 stage4_colab_outputs.zip
 stage4_colab_outputs/
+stage6_colab_outputs.zip
+app/demo_artifacts/api_traces.jsonl
 
 # OS
 .DS_Store

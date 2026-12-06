@@ -1,2 +1,27 @@
-# Konfigurasi FINAL terpilih untuk Tahap 7 (App)
-selected_system: ""
+# Konfigurasi FINAL Terpilih untuk Tahap 7 (Aplikasi FastAPI + UI Lokal)
+# Ditetapkan berdasarkan hasil empiris Tahap 4 (B0–B6 & A1–A7 pada dev.jsonl)
+# dan diverifikasi ulang oleh evaluasi final test_locked.jsonl & Red-Team Tahap 6 (ADR 003).
+
+selected_system: b6_agentic_guarded
+system_config_path: configs/systems/b6_agentic_guarded.yaml
+
+# Override produksi ramah CPU/Ollama lokal berdasarkan temuan Ablasi A2 & A7:
+overrides:
+  chunking_variant: heading_aware
+  retrieval_method: hybrid_rerank
+  top_k: 6
+  context_budget_tokens: 3000
+  use_adaptive_planner: true
+  use_verifier: true
+  max_repair_steps: 1
+  use_tools: true
+  max_tool_calls: 3
+
+# Mode backend & fallback graceful
+runtime:
+  default_backend: ollama
+  ollama_model: qwen2.5:1.5b
+  ollama_base_url: http://localhost:11434/v1
+  fast_retrieval_method: hybrid
+  enable_extractive_fallback_when_llm_offline: true
+  trace_log_path: app/demo_artifacts/api_traces.jsonl
