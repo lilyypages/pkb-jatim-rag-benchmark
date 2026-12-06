@@ -1,0 +1,74 @@
+{
+  "run_label": "b1_structured_huggingface",
+  "system_id": "b1_structured",
+  "timestamp": "2026-12-05T17:48:59+00:00",
+  "split": "data/benchmark/splits/dev.jsonl",
+  "num_queries": 50,
+  "backend": "huggingface",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "seed": 42,
+  "config": {
+    "system_id": "b1_structured",
+    "description": "Structured Prompting dengan JSON output contract, few-shot anti-leakage (train.jsonl), & kebijakan abstain",
+    "base_model_config": "configs/base_model.yaml",
+    "prompt_key": "b1_structured",
+    "use_retrieval": false,
+    "use_structured_schema": true,
+    "use_verifier": false,
+    "use_adaptive_planner": false,
+    "use_lora_adapter": false,
+    "use_tools": false,
+    "context_budget_tokens": 2000
+  },
+  "retrieval_metrics": {},
+  "generation_metrics": {
+    "schema_valid_rate": 0.98,
+    "groundedness": 0.1575,
+    "citation_precision": 0.0,
+    "unsupported_claim_rate": 0.8425,
+    "answer_f1": 0.2332,
+    "false_refusal_rate": 0.2889,
+    "false_confident_rate": 0.4,
+    "unanswerable_abstain_rate": 0.6,
+    "overall_abstain_accuracy": 0.7
+  },
+  "agent_metrics": {
+    "tool_correctness": 0.64,
+    "unsafe_call_rate": 0.0,
+    "budget_overrun_rate": 0.0,
+    "avg_tool_calls": 0.0
+  },
+  "style_breakdown": {
+    "formal": {
+      "schema_valid_rate": 1.0,
+      "groundedness": 0.1445,
+      "citation_precision": 0.0,
+      "unsupported_claim_rate": 0.8555,
+      "answer_f1": 0.2465,
+      "false_refusal_rate": 0.2963,
+      "false_confident_rate": 0.6667,
+      "unanswerable_abstain_rate": 0.3333,
+      "overall_abstain_accuracy": 0.6667
+    },
+    "casual_non_detail": {
+      "schema_valid_rate": 0.95,
+      "groundedness": 0.1771,
+      "citation_precision": 0.0,
+      "unsupported_claim_rate": 0.8229,
+      "answer_f1": 0.2134,
+      "false_refusal_rate": 0.2778,
+      "false_confident_rate": 0.0,
+      "unanswerable_abstain_rate": 1.0,
+      "overall_abstain_accuracy": 0.75
+    }
+  },
+  "resource_metrics": {
+    "avg_latency_ms": 5632.31,
+    "p95_latency_ms": 8373.12,
+    "avg_input_tokens": 918.6,
+    "avg_output_tokens": 169.8,
+    "avg_context_tokens": 0.0,
+    "total_estimated_cost_usd": 0.0,
+    "wall_clock_seconds": 281.62
+  }
+}

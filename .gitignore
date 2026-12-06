@@ -48,6 +48,10 @@ data/indexes/hierarchical/*
 
 experiments/models/lora_adapters/*
 !experiments/models/lora_adapters/.gitkeep
+!experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/
+experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/*
+!experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/training_logs.json
+!experiments/models/lora_adapters/qwen25_1_5b_pkb_lora/adapter_config.json
 
 # Temporary Colab transfer bundles
 colab_data_bundle.zip

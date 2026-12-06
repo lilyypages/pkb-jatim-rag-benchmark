@@ -13,7 +13,7 @@ Repositori riset, benchmark, dan pengembangan sistem **Retrieval-Augmented Gener
 | **1** | **Corpus Collection** | ✅ Selesai | **308 dokumen resmi unik** (`152 PDF` + `156 HTML`, 312,13 MB) dari 4 portal terbuka, valid SHA-256 (`0 error`), lengkap dengan label status keberlakuan | [Laporan Tahap 1](docs/final_report/tahap_1_corpus_collection.md) · [source_register.csv](data/raw/source_register.csv) |
 | **2** | **Document Processing & A1** | ✅ Selesai | **308/308 dokumen** terekstrak (`951 BAB`, `8.465 Pasal`, `7.509 Ayat`); 3 versi chunking A1 dibangun → **`heading_aware` terpilih** untuk B3–B6 | [Laporan Tahap 2](docs/final_report/tahap_2_document_processing_a1.md) · [chunking_a1.yaml](configs/chunking_a1.yaml) |
 | **3** | **Embedding, Vector DB, & A2** | ✅ Selesai | `intfloat/multilingual-e5-small` (384-dim) + **FAISS** + **BM25** + **Cross-Encoder** (29.847 vektor) → **`hybrid_rerank` terpilih** (`hybrid` fallback cepat) | [Laporan Tahap 3](docs/final_report/tahap_3_embedding_and_vectordb.md) · [ADR 001](docs/adr/001-embedding-and-vectordb.md) |
-| **4** | **RAG Dev & Experiments (B0–B6, A3–A7)** | 🛠️ Kode Siap Run | Base LLM tunggal `Qwen2.5-1.5B-Instruct`, pipeline B0–B6, A3–A7, QLoRA SFT, `23/23` unit test lulus, & notebook 1-klik Colab T4 siap dijalankan | [Panduan Hybrid Colab/Ollama](docs/final_report/tahap_4_panduan_eksekusi_colab_ollama.md) · [Colab Notebook](experiments/colab_stage4_runner.ipynb) · [ADR 002](docs/adr/002-base-llm-and-lora.md) |
+| **4** | **RAG Dev & Experiments (B0–B6, A3–A7)** | ✅ Selesai | Seluruh **B0–B6**, **A1–A7**, & QLoRA (`Qwen2.5-1.5B-Instruct`) selesai di `dev.jsonl` → **B6 Guarded Agentic RAG terpilih** (`DocR@5=0,7111`, `Groundedness=0,6500`, `CitPrec=0,4444`, `F1=0,2631`, `AbstainAcc=0,98`, `ToolCorr=0,90`) | [Laporan Tahap 4](docs/final_report/tahap_4_rag_experiments.md) · [Panduan Hybrid](docs/final_report/tahap_4_panduan_eksekusi_colab_ollama.md) · [ADR 002](docs/adr/002-base-llm-and-lora.md) |
 | **5** | **Benchmark Preparation** | ✅ Selesai | **200 query unik** (`120 formal` + `80 casual_non_detail`), **282 `qrels`**, split `train=70 / dev=50 / test_locked=80`, kunci SHA-256 & `0` leakage | [Laporan Tahap 5](docs/final_report/tahap_5_benchmark_preparation.md) · [queries_all.jsonl](data/benchmark/queries_all.jsonl) · [split_manifest.sha256](data/benchmark/split_manifest.sha256) |
 | **6** | **Evaluation, Human Review, & Red-Team** | ⏳ Berikutnya | Uji final `test_locked.jsonl` (3× *repeatability*), Blind Human Review, Red-Team (20+ kasus), Pareto & Error Taxonomy | `src/evaluation/`, `data/human_review/`, `data/redteam/` |
 | **7** | **Application & Deployment** | ⏳ Berikutnya | Backend FastAPI + UI interaktif + trace & fallback berbasis konfigurasi final terpilih (Ollama lokal) | `app/api/`, `app/ui/`, `configs/production_selected.yaml` |
@@ -37,9 +37,20 @@ Buka [colab_stage4_runner.ipynb](https://colab.research.google.com/github/lilyyp
 
 ---
 
-## 3. Hasil Resmi Sejauh Ini (A1 & A2 pada `dev.jsonl` — 45 Query Terjawab)
+## 3. Ringkasan Hasil Resmi Tahap 4 pada `dev.jsonl` (50 Query)
 
-Disimpan pada [experiments/runs/dev/a1_a2_official_dev.json](experiments/runs/dev/a1_a2_official_dev.json) (`test_locked.jsonl` tetap terkunci):
+Seluruh hasil lengkap B0–B6 dan A1–A7 tersimpan pada `experiments/runs/dev/` dan dibahas mendalam pada [Laporan Tahap 4](docs/final_report/tahap_4_rag_experiments.md) (`test_locked.jsonl` tetap terkunci):
+
+### Perbandingan Utama B0–B6 (`Qwen/Qwen2.5-1.5B-Instruct`, GPU T4 `fp16`)
+| Sistem | Doc R@5 | Groundedness | CitPrec | SchemaValid | Answer F1 | FalseConfident | AbstainAcc | ToolCorr | Avg Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **B0** Direct LLM | - | 0,1682 | 0,0000 | **1,0000** | 0,2094 | 1,0000 | 0,9000 | 0,5800 | **4,97 s** |
+| **B1** Structured Prompt | - | 0,1575 | 0,0000 | 0,9800 | 0,2332 | 0,4000 | 0,7000 | 0,6400 | 5,63 s |
+| **B2** Naive RAG | 0,4222 | 0,4992 | 0,1667 | 0,5800 | 0,2069 | 1,0000 | 0,8800 | 0,5800 | 10,73 s |
+| **B3** Hybrid RAG | 0,6111 | 0,5919 | 0,1556 | 0,6000 | 0,2363 | 0,6000 | 0,9200 | 0,6200 | 10,58 s |
+| **B4** Adaptive RAG *(Pembanding)* | 0,6778 | 0,5771 | 0,2000 | 0,8000 | 0,2538 | 0,2000 | **0,9800** | 0,6600 | 14,73 s |
+| **B5** RAG + QLoRA | 0,6778 | 0,5176 | 0,1000 | **0,8800** | 0,2412 | **0,0000** | 0,8800 | 0,6800 | 14,99 s |
+| **B6** Agentic Guarded *(Terpilih)* | **0,7111** | **0,6500** | **0,4444** | 0,4800 | **0,2631** | 0,2000 | **0,9800** | **0,9000** | 12,93 s |
 
 ### Ablasi A1 — Strategi Chunking (Retrieval Kontrol = `hybrid`)
 | Varian A1 | Total Chunks | Metadata BAB/Pasal | Doc R@5 | Doc R@10 | Passage R@10 | nDCG@10 | MRR@10 | Avg Context Top-5 |

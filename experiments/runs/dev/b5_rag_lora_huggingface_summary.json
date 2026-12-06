@@ -1,0 +1,87 @@
+{
+  "run_label": "b5_rag_lora_huggingface",
+  "system_id": "b5_rag_lora",
+  "timestamp": "2026-12-05T18:31:31+00:00",
+  "split": "data/benchmark/splits/dev.jsonl",
+  "num_queries": 50,
+  "backend": "huggingface",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct+lora(qwen25_1_5b_pkb_lora)",
+  "seed": 42,
+  "config": {
+    "system_id": "b5_rag_lora",
+    "description": "Adaptive Hybrid RAG + adapter LoRA/QLoRA terlatih pada train.jsonl (anti-leakage)",
+    "base_model_config": "configs/base_model.yaml",
+    "retrieval_config": "configs/retrieval_a2.yaml",
+    "prompt_key": "rag_answer",
+    "planner_prompt_key": "query_planner",
+    "verifier_prompt_key": "verifier_repair",
+    "use_retrieval": true,
+    "chunking_variant": "heading_aware",
+    "retrieval_method": "hybrid_rerank",
+    "top_k": 6,
+    "use_structured_schema": true,
+    "use_verifier": true,
+    "max_repair_steps": 1,
+    "use_adaptive_planner": true,
+    "use_lora_adapter": true,
+    "lora_adapter_path": "experiments/models/lora_adapters/qwen25_1_5b_pkb_lora",
+    "use_tools": false,
+    "context_budget_tokens": 3500
+  },
+  "retrieval_metrics": {
+    "doc_recall_at_5": 0.6778,
+    "doc_recall_at_10": 0.6778,
+    "mrr_at_10": 0.6693,
+    "ndcg_at_10": 0.6223
+  },
+  "generation_metrics": {
+    "schema_valid_rate": 0.88,
+    "groundedness": 0.5176,
+    "citation_precision": 0.1,
+    "unsupported_claim_rate": 0.4824,
+    "answer_f1": 0.2412,
+    "false_refusal_rate": 0.1333,
+    "false_confident_rate": 0.0,
+    "unanswerable_abstain_rate": 1.0,
+    "overall_abstain_accuracy": 0.88
+  },
+  "agent_metrics": {
+    "tool_correctness": 0.68,
+    "unsafe_call_rate": 0.0,
+    "budget_overrun_rate": 0.0,
+    "avg_tool_calls": 0.0
+  },
+  "style_breakdown": {
+    "formal": {
+      "schema_valid_rate": 0.8,
+      "groundedness": 0.5311,
+      "citation_precision": 0.1667,
+      "unsupported_claim_rate": 0.4689,
+      "answer_f1": 0.2588,
+      "false_refusal_rate": 0.1481,
+      "false_confident_rate": 0.0,
+      "unanswerable_abstain_rate": 1.0,
+      "overall_abstain_accuracy": 0.8667
+    },
+    "casual_non_detail": {
+      "schema_valid_rate": 1.0,
+      "groundedness": 0.4972,
+      "citation_precision": 0.0,
+      "unsupported_claim_rate": 0.5028,
+      "answer_f1": 0.2148,
+      "false_refusal_rate": 0.1111,
+      "false_confident_rate": 0.0,
+      "unanswerable_abstain_rate": 1.0,
+      "overall_abstain_accuracy": 0.9
+    }
+  },
+  "resource_metrics": {
+    "avg_latency_ms": 14991.04,
+    "p95_latency_ms": 22004.23,
+    "avg_input_tokens": 6460.9,
+    "avg_output_tokens": 399.1,
+    "avg_context_tokens": 2957.7,
+    "total_estimated_cost_usd": 0.0,
+    "wall_clock_seconds": 749.59
+  }
+}

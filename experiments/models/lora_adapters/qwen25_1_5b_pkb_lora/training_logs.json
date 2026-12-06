@@ -1,0 +1,18 @@
+{
+  "trained_at": "2026-12-05T15:16:08+00:00",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter_dir": "experiments/models/lora_adapters/qwen25_1_5b_pkb_lora",
+  "device": "cuda",
+  "quantization": "4bit_nf4_qlora",
+  "num_train_examples": 60,
+  "num_val_examples": 10,
+  "epochs": 3,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "trainable_params": 18464768,
+  "total_params": 1562179072,
+  "train_loss": 0.3809,
+  "eval_loss": 0.3856,
+  "elapsed_seconds": 210.68,
+  "seed": 42
+}

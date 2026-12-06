@@ -1,0 +1,74 @@
+{
+  "run_label": "b0_direct_huggingface",
+  "system_id": "b0_direct",
+  "timestamp": "2026-12-05T17:44:17+00:00",
+  "split": "data/benchmark/splits/dev.jsonl",
+  "num_queries": 50,
+  "backend": "huggingface",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "seed": 42,
+  "config": {
+    "system_id": "b0_direct",
+    "description": "Baseline Direct LLM tanpa retrieval maupun schema ketat",
+    "base_model_config": "configs/base_model.yaml",
+    "prompt_key": "b0_direct",
+    "use_retrieval": false,
+    "use_structured_schema": false,
+    "use_verifier": false,
+    "use_adaptive_planner": false,
+    "use_lora_adapter": false,
+    "use_tools": false,
+    "context_budget_tokens": 2000
+  },
+  "retrieval_metrics": {},
+  "generation_metrics": {
+    "schema_valid_rate": 1.0,
+    "groundedness": 0.1682,
+    "citation_precision": 0.0,
+    "unsupported_claim_rate": 0.8318,
+    "answer_f1": 0.2094,
+    "false_refusal_rate": 0.0,
+    "false_confident_rate": 1.0,
+    "unanswerable_abstain_rate": 0.0,
+    "overall_abstain_accuracy": 0.9
+  },
+  "agent_metrics": {
+    "tool_correctness": 0.58,
+    "unsafe_call_rate": 0.0,
+    "budget_overrun_rate": 0.0,
+    "avg_tool_calls": 0.0
+  },
+  "style_breakdown": {
+    "formal": {
+      "schema_valid_rate": 1.0,
+      "groundedness": 0.1611,
+      "citation_precision": 0.0,
+      "unsupported_claim_rate": 0.8389,
+      "answer_f1": 0.2124,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 1.0,
+      "unanswerable_abstain_rate": 0.0,
+      "overall_abstain_accuracy": 0.9
+    },
+    "casual_non_detail": {
+      "schema_valid_rate": 1.0,
+      "groundedness": 0.1789,
+      "citation_precision": 0.0,
+      "unsupported_claim_rate": 0.8211,
+      "answer_f1": 0.2049,
+      "false_refusal_rate": 0.0,
+      "false_confident_rate": 1.0,
+      "unanswerable_abstain_rate": 0.0,
+      "overall_abstain_accuracy": 0.9
+    }
+  },
+  "resource_metrics": {
+    "avg_latency_ms": 4968.83,
+    "p95_latency_ms": 9770.63,
+    "avg_input_tokens": 126.6,
+    "avg_output_tokens": 150.7,
+    "avg_context_tokens": 0.0,
+    "total_estimated_cost_usd": 0.0,
+    "wall_clock_seconds": 248.45
+  }
+}
