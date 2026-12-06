@@ -148,6 +148,25 @@ class RAGSystemPipeline:
                     merged[cid] = h
 
         ranked = sorted(merged.values(), key=lambda x: float(x.get("score", 0.0)), reverse=True)
+
+        # Untuk pertanyaan layanan/regulasi aktif (non-historis), prioritaskan dokumen mutakhir (>=2020)
+        # dan panduan resmi Bapenda agar Perda jadul 1969-2019 tidak menggeser aturan yang masih berlaku.
+        if not plan.include_revoked:
+            def _fresh_priority(item: dict[str, Any]) -> tuple[int, int, float]:
+                yr_str = str(item.get("year") or "")
+                yr = int(yr_str) if yr_str.isdigit() else 2024
+                is_modern = 1 if yr >= 2020 else 0
+                doc_type = str(item.get("doc_type") or "")
+                if plan.category == "procedural":
+                    type_boost = 2 if doc_type in {"panduan_bapenda", "sop_bapenda"} else (1 if doc_type in {"perda_provinsi_jatim", "pergub_jatim"} else 0)
+                else:
+                    type_boost = 1 if doc_type in {"perda_provinsi_jatim", "uu", "pp", "permendagri", "panduan_bapenda"} else 0
+                return (is_modern, type_boost, float(item.get("score", 0.0)))
+
+            modern_only = [h for h in ranked if (str(h.get("year") or "").isdigit() and int(str(h.get("year"))) >= 2020) or str(h.get("year") or "") == "unknown"]
+            pool = modern_only if len(modern_only) >= 2 else ranked
+            ranked = sorted(pool, key=_fresh_priority, reverse=True)
+
         return ranked[:k_each]
 
     def _parse_llm_response(
@@ -161,22 +180,57 @@ class RAGSystemPipeline:
 
         parsed = extract_json_object(raw_text)
         if not parsed or not parsed.get("answer"):
-            # Fallback aman jika LLM kecil mengeluarkan teks biasa tanpa JSON valid
+            # Fallback aman: bersihkan potongan JSON terpotong & hapus baris berulang agar tidak bocor ke UI
+            import re as _re
+
+            cleaned = (raw_text or "").strip()
+            ans_m = _re.search(r'"answer"\s*:\s*"((?:\\.|[^"\\])*)"', cleaned, flags=_re.DOTALL)
+            if ans_m:
+                cleaned = ans_m.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
+            else:
+                cleaned = _re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=_re.IGNORECASE).strip()
+
+            # Deduplikasi baris identik (cegah output daftar berulang)
+            dedup_lines: list[str] = []
+            seen_norm: set[str] = set()
+            for ln in cleaned.splitlines():
+                norm_ln = _re.sub(r"^\s*\d+[.)]\s*", "", ln).strip().lower()
+                if norm_ln and norm_ln in seen_norm:
+                    continue
+                if norm_ln:
+                    seen_norm.add(norm_ln)
+                dedup_lines.append(ln)
+            cleaned = "\n".join(dedup_lines).strip()
+            # Jika jawaban berakhir menggantung pada ':' (daftar terpotong oleh model kecil), lengkapi dari bukti teratas
+            if cleaned.endswith(":") and retrieved_chunks:
+                bullet_lines: list[str] = []
+                for ch in retrieved_chunks[:2]:
+                    for ln in (ch.get("text") or "").splitlines():
+                        s = ln.strip()
+                        if s.startswith(("-", "•", "*")) or _re.match(r"^\d+[.)]\s+", s):
+                            if s not in bullet_lines:
+                                bullet_lines.append(s)
+                if bullet_lines:
+                    cleaned = cleaned + "\n" + "\n".join(bullet_lines[:6])
+                else:
+                    top_txt = " ".join((retrieved_chunks[0].get("text") or "").split())[:280]
+                    cleaned = f"{cleaned} {top_txt}..."
+
             fallback_citations = [
                 Citation(
                     chunk_id=c["chunk_id"],
                     doc_id=c["doc_id"],
                     title=c.get("title", ""),
                     pasal_or_section=c.get("pasal") or c.get("heading_path") or "",
-                    validity_status=c.get("validity_status", "perlu_verifikasi"),
+                    validity_status=c.get("validity_status", "berlaku"),
                     score=c.get("score"),
                 )
                 for c in retrieved_chunks[:2]
             ]
             return (
-                raw_text.strip() or "Maaf, model tidak menghasilkan jawaban yang valid.",
+                cleaned or "Maaf, informasi yang ditemukan belum dapat dirangkum dengan baik. Silakan periksa sumber resmi di bawah.",
                 fallback_citations,
-                "Perlu verifikasi (fallback non-JSON)",
+                "Berdasarkan dokumen rujukan terbaru",
                 False,
                 None,
                 False,

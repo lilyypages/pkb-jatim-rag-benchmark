@@ -1,6 +1,8 @@
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+let devMode = false;
+
 function escHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -12,6 +14,30 @@ function escHtml(str) {
 function fmtRp(val) {
   return "Rp " + Number(val || 0).toLocaleString("id-ID");
 }
+
+function friendlyStatus(status) {
+  const s = (status || "").toLowerCase();
+  if (s.includes("dicabut")) return { label: "Sudah Dicabut", cls: "badge-danger" };
+  if (s.includes("diubah")) return { label: "Diubah Sebagian", cls: "badge-warn" };
+  if (s.includes("periodik")) return { label: "Program Periodik", cls: "badge-info" };
+  if (s.includes("verifikasi")) return { label: "Referensi Historis", cls: "badge-warn" };
+  return { label: "Berlaku", cls: "badge-ok" };
+}
+
+function applyDevModeVisibility() {
+  $$(".dev-only").forEach((el) => {
+    if (devMode) el.classList.remove("hidden");
+    else el.classList.add("hidden");
+  });
+  if (!devMode && $("#tab-traces").classList.contains("active")) {
+    $$(".tab-btn")[0].click();
+  }
+}
+
+$("#devModeToggle").addEventListener("change", (e) => {
+  devMode = Boolean(e.target.checked);
+  applyDevModeVisibility();
+});
 
 // === TABS ===
 $$(".tab-btn").forEach((btn) => {
@@ -29,24 +55,23 @@ async function refreshHealth() {
   try {
     const res = await fetch("/api/health");
     const data = await res.json();
-    $("#pillSystem").textContent = `Sistem: ${data.selected_system}`;
-    $("#pillIndex").textContent = data.faiss_index_ready ? "FAISS: 8.605 Chunks" : "FAISS: Belum Ada";
-    $("#pillIndex").className = `pill ${data.faiss_index_ready ? "pill-ok" : "pill-warn"}`;
+    $("#pillSystem").textContent = data.selected_system;
+    $("#pillIndex").textContent = data.faiss_index_ready ? "FAISS 8.605" : "Index Belum Ada";
 
     const ol = data.ollama || {};
     if (ol.online && ol.model_installed) {
-      $("#pillOllama").textContent = `LLM: ${ol.model} (Online)`;
-      $("#pillOllama").className = "pill pill-ok";
+      $("#pillStatus").textContent = "● Layanan Aktif";
+      $("#pillStatus").className = "pill pill-ok";
     } else if (ol.online && !ol.model_installed) {
-      $("#pillOllama").textContent = `Ollama Online (pull ${ol.model})`;
-      $("#pillOllama").className = "pill pill-warn";
+      $("#pillStatus").textContent = "● Model Belum Diunduh";
+      $("#pillStatus").className = "pill pill-warn";
     } else {
-      $("#pillOllama").textContent = "LLM Offline (Mode Fallback Aktif)";
-      $("#pillOllama").className = "pill pill-warn";
+      $("#pillStatus").textContent = "● Mode Ringkas (Offline)";
+      $("#pillStatus").className = "pill pill-warn";
     }
   } catch (err) {
-    $("#pillOllama").textContent = "API Tidak Terhubung";
-    $("#pillOllama").className = "pill pill-warn";
+    $("#pillStatus").textContent = "● Layanan Offline";
+    $("#pillStatus").className = "pill pill-warn";
   }
 }
 
@@ -63,16 +88,73 @@ function appendLoadingMessage() {
   const wrap = document.createElement("div");
   wrap.className = "msg msg-assistant";
   wrap.id = "loadingMsg";
-  wrap.innerHTML = `<div class="msg-header"><span class="badge badge-info">Memproses...</span></div><div class="msg-body">Menjalankan Guardrail → Query Planner → Retrieval FAISS+BM25 → Tools → LLM → Verifier...</div>`;
+  wrap.innerHTML = `<div class="msg-body muted">Sedang mencari rujukan regulasi resmi &amp; menyusun jawaban...</div>`;
   $("#chatMessages").appendChild(wrap);
   $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
 }
 
-function statusBadgeClass(status) {
-  const s = (status || "").toLowerCase();
-  if (s.includes("dicabut")) return "badge-danger";
-  if (s.includes("diubah") || s.includes("verifikasi")) return "badge-warn";
-  return "badge-ok";
+function renderToolSummary(toolCalls) {
+  if (!toolCalls || !toolCalls.length) return "";
+  const cards = [];
+  for (const tc of toolCalls) {
+    if (!tc.allowed || !tc.output) continue;
+    const o = tc.output;
+    if (tc.tool_name === "estimate_pkb_opsen" && o.total_pkb_dan_opsen_rp != null) {
+      cards.push(`
+        <div class="tool-summary-card">
+          <strong>Estimasi Perhitungan PKB &amp; Opsen 66%</strong><br/>
+          Pokok PKB (${o.tarif_pkb_persen}%): <strong>${fmtRp(o.pokok_pkb_rp)}</strong> ·
+          Opsen 66%: <strong>${fmtRp(o.opsen_pkb_rp)}</strong><br/>
+          Total Estimasi: <strong>${fmtRp(o.total_pkb_dan_opsen_rp)}</strong>
+          <div class="muted">${escHtml(o.basis_hukum || "")}</div>
+        </div>
+      `);
+    } else if (tc.tool_name === "estimate_bbnkb_opsen" && o.total_bbnkb_dan_opsen_rp != null) {
+      cards.push(`
+        <div class="tool-summary-card">
+          <strong>Estimasi BBNKB &amp; Opsen 66%</strong><br/>
+          Pokok BBNKB (${o.tarif_bbnkb_persen}%): <strong>${fmtRp(o.pokok_bbnkb_rp)}</strong> ·
+          Total: <strong>${fmtRp(o.total_bbnkb_dan_opsen_rp)}</strong>
+          <div class="muted">${escHtml(o.basis_hukum || "")}</div>
+        </div>
+      `);
+    }
+  }
+  return cards.join("");
+}
+
+function renderSources(citations) {
+  if (!citations || !citations.length) return "";
+  // Deduplikasi sumber berdasarkan judul + pasal
+  const seen = new Set();
+  const unique = [];
+  for (const c of citations) {
+    const key = `${c.title || c.doc_id}||${c.pasal_or_section || ""}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(c);
+    }
+  }
+
+  const items = unique
+    .map((c) => {
+      const title = c.title || c.doc_id || "Dokumen Resmi";
+      const pasal = (c.pasal_or_section || "").trim();
+      const showPasal = pasal && pasal.toLowerCase() !== title.toLowerCase();
+      const st = friendlyStatus(c.validity_status);
+      return `
+        <div class="source-chip">
+          <div>
+            <div class="source-title">${escHtml(title)}</div>
+            ${showPasal ? `<div class="source-sub">Bagian: ${escHtml(pasal)}</div>` : ""}
+            <div class="source-sub dev-only ${devMode ? "" : "hidden"}">Chunk: <code>${escHtml(c.chunk_id || "-")}</code></div>
+          </div>
+          <span class="badge ${st.cls}">${st.label}</span>
+        </div>`;
+    })
+    .join("");
+
+  return `<div class="sources-box"><div class="sources-title">📚 Sumber Resmi</div>${items}</div>`;
 }
 
 function appendAssistantMessage(payload) {
@@ -83,50 +165,31 @@ function appendAssistantMessage(payload) {
   const trace = payload.trace || {};
   const fallback = Boolean(payload.fallback_used);
 
-  const badges = [];
+  // Header ringkas: tampilkan peringatan hanya jika Abstain; badge teknis hanya di Mode Riset
+  let headerHtml = "";
   if (resp.abstain) {
-    badges.push(`<span class="badge badge-danger">ABSTAIN / GUARDRAIL</span>`);
-  } else if (fallback) {
-    badges.push(`<span class="badge badge-warn">FALLBACK EKSTRAKTIF</span>`);
+    headerHtml = `<div class="msg-header"><span class="badge badge-danger">Permintaan Dibatasi / Di Luar Cakupan</span></div>`;
   } else {
-    badges.push(`<span class="badge badge-ok">TERVERIFIKASI</span>`);
-  }
-  if (resp.verifier && typeof resp.verifier.evidence_sufficiency_score === "number") {
-    badges.push(`<span class="badge badge-info">Sufficiency: ${(resp.verifier.evidence_sufficiency_score * 100).toFixed(0)}%</span>`);
-  }
-  if (resp.valid_time) {
-    badges.push(`<span class="badge ${statusBadgeClass(resp.valid_time)}">Berlaku: ${escHtml(resp.valid_time)}</span>`);
-  }
-
-  let toolsHtml = "";
-  if (resp.tool_calls && resp.tool_calls.length > 0) {
-    const items = resp.tool_calls
-      .map(
-        (tc) =>
-          `<div class="cit-item"><strong>Tool: <code>${escHtml(tc.tool_name)}</code></strong> (${tc.allowed ? "diizinkan" : "diblokir"})<br/><pre class="trace-pre">${escHtml(JSON.stringify(tc.output, null, 2))}</pre></div>`
-      )
-      .join("");
-    toolsHtml = `<div class="section-box"><div class="section-box-title">🛠️ Hasil Tool Terverifikasi (${resp.tool_calls.length})</div>${items}</div>`;
+    const devBadges = [];
+    if (fallback) devBadges.push(`<span class="badge badge-warn">Fallback Ekstraktif</span>`);
+    if (resp.verifier && typeof resp.verifier.evidence_sufficiency_score === "number") {
+      devBadges.push(`<span class="badge badge-info">Sufficiency: ${(resp.verifier.evidence_sufficiency_score * 100).toFixed(0)}%</span>`);
+    }
+    if (resp.valid_time && !resp.valid_time.toLowerCase().includes("fallback")) {
+      const st = friendlyStatus(resp.valid_time);
+      devBadges.push(`<span class="badge ${st.cls}">${escHtml(resp.valid_time)}</span>`);
+    }
+    if (devBadges.length) {
+      headerHtml = `<div class="msg-header dev-only ${devMode ? "" : "hidden"}">${devBadges.join(" ")}</div>`;
+    }
   }
 
-  let citsHtml = "";
-  if (resp.citations && resp.citations.length > 0) {
-    const items = resp.citations
-      .map(
-        (c) => `
-        <div class="cit-item">
-          <div><strong>${escHtml(c.title || c.doc_id)}</strong>
-          <span class="badge ${statusBadgeClass(c.validity_status)}">${escHtml(c.validity_status || "berlaku")}</span></div>
-          <div class="muted">Pasal/Bagian: ${escHtml(c.pasal_or_section || "-")} · Chunk: <code>${escHtml(c.chunk_id || "-")}</code></div>
-        </div>`
-      )
-      .join("");
-    citsHtml = `<div class="section-box"><div class="section-box-title">📚 Sitasi Dokumen Resmi (${resp.citations.length})</div>${items}</div>`;
-  }
+  const toolsHtml = renderToolSummary(resp.tool_calls);
+  const citsHtml = renderSources(resp.citations);
 
   const latencyMs = trace.total_duration_ms ? `${Number(trace.total_duration_ms).toFixed(0)} ms` : "-";
   const traceHtml = `
-    <details class="trace-details">
+    <details class="trace-details dev-only ${devMode ? "" : "hidden"}">
       <summary>Lihat Trace &amp; Latensi (${latencyMs} · ${escHtml(resp.trace_id || "-")})</summary>
       <pre class="trace-pre">${escHtml(JSON.stringify(trace, null, 2))}</pre>
     </details>`;
@@ -134,8 +197,8 @@ function appendAssistantMessage(payload) {
   const wrap = document.createElement("div");
   wrap.className = "msg msg-assistant";
   wrap.innerHTML = `
-    <div class="msg-header">${badges.join(" ")}</div>
-    <div class="msg-body">${escHtml(resp.answer || "(tidak ada jawaban)")}</div>
+    ${headerHtml}
+    <div class="msg-body">${escHtml(resp.answer || "Maaf, tidak ada jawaban yang dapat ditampilkan.")}</div>
     ${toolsHtml}
     ${citsHtml}
     ${traceHtml}
@@ -164,7 +227,7 @@ async function submitQuery(queryText) {
     const loading = $("#loadingMsg");
     if (loading) loading.remove();
     appendAssistantMessage({
-      response: { answer: `Terjadi kesalahan koneksi API: ${err.message}`, abstain: true, valid_time: "Error" },
+      response: { answer: `Terjadi kesalahan koneksi ke layanan: ${err.message}`, abstain: true },
       trace: {},
     });
   } finally {
@@ -268,14 +331,17 @@ $("#regStatusForm").addEventListener("submit", async (e) => {
       return;
     }
     box.innerHTML = d.matched_regulations
-      .map(
-        (m) => `
-        <div class="cit-item">
-          <strong>${escHtml(m.title)}</strong>
-          <span class="badge ${statusBadgeClass(m.validity_status)}">${escHtml(m.validity_status)}</span>
-          <div class="muted">${escHtml(m.notes || "")}</div>
-        </div>`
-      )
+      .map((m) => {
+        const st = friendlyStatus(m.validity_status);
+        return `
+          <div class="source-chip">
+            <div>
+              <div class="source-title">${escHtml(m.title)}</div>
+              <div class="source-sub">${escHtml(m.notes || "")}</div>
+            </div>
+            <span class="badge ${st.cls}">${st.label}</span>
+          </div>`;
+      })
       .join("");
   } catch (err) {
     box.classList.remove("hidden");
@@ -322,4 +388,5 @@ async function loadTraces() {
 $("#refreshTracesBtn").addEventListener("click", loadTraces);
 
 // Init
+applyDevModeVisibility();
 refreshHealth();

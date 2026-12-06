@@ -123,7 +123,15 @@ class LLMClient:
         base.eval()
         self._hf_model = base
 
-    def _generate_openai_style(self, base_url: str, model: str, api_key: str, prompt: str, system_prompt: str | None) -> tuple[str, UsageStats]:
+    def _generate_openai_style(
+        self,
+        base_url: str,
+        model: str,
+        api_key: str,
+        prompt: str,
+        system_prompt: str | None,
+        expect_json: bool = False,
+    ) -> tuple[str, UsageStats]:
         t0 = time.perf_counter()
         messages = []
         if system_prompt:
@@ -142,6 +150,12 @@ class LLMClient:
             "max_tokens": self.max_tokens,
             "seed": self.seed,
         }
+        if self.backend == "ollama":
+            # Anti-looping untuk model compact 1.5B di Ollama + paksa JSON valid via GBNF grammar
+            payload["frequency_penalty"] = 0.55
+            payload["presence_penalty"] = 0.25
+            if expect_json:
+                payload["response_format"] = {"type": "json_object"}
         url = f"{base_url.rstrip('/')}/chat/completions"
         resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout_seconds)
         resp.raise_for_status()
@@ -298,6 +312,7 @@ class LLMClient:
                 api_key="ollama",
                 prompt=prompt,
                 system_prompt=system_prompt,
+                expect_json=expect_json,
             )
         if self.backend == "openai_compatible":
             api_key = os.getenv(self.api_key_env, "")
@@ -309,6 +324,7 @@ class LLMClient:
                 api_key=api_key,
                 prompt=prompt,
                 system_prompt=system_prompt,
+                expect_json=expect_json,
             )
         if self.backend == "huggingface":
             return self._generate_hf(prompt=prompt, system_prompt=system_prompt)

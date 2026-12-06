@@ -11,6 +11,9 @@ from src.rag.tools import GuardrailChecker
 # Kamus ekspansi istilah masyarakat awam -> terminologi regulasi resmi PKB Jawa Timur
 CASUAL_EXPANSION_RULES: list[tuple[str, str]] = [
     (r"\bganti\s+plat\b|\b5\s+tahun", "bayar pajak kendaraan bermotor 5 tahunan cek fisik BPKB STNK Samsat Jawa Timur"),
+    (r"\b(?:di\s*mana|lokasi|tempat)\b.*\bbayar\b|\bbayar\b.*\b(?:di\s*mana|lokasi|tempat)\b", "Panduan Bapenda Jatim E-Samsat lokasi tempat pembayaran Samsat Induk Samsat Keliling Bank Jatim QRIS Indomaret Alfamart"),
+    (r"\b(?:dokumen|berkas|syarat|persyaratan)\b.*\b(?:bayar|disiapkan|bawa)\b|\b(?:bayar|disiapkan|bawa)\b.*\b(?:dokumen|berkas|syarat)\b", "Panduan Bapenda Jatim Alur Proses Bayar Pajak 1 Tahun 5 Tahun syarat STNK asli KTP identitas BPKB Samsat Jawa Timur"),
+    (r"\bbukan\s+plat\b|\bplat\s+luar\b|\bluar\s+(?:daerah|provinsi|jatim)\b", "Pasal 4 Pasal 9 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 wilayah pemungutan PKB kendaraan terdaftar mutasi masuk Samsat"),
     (r"\bpajak\s+(?:motor|mobil)\s+(?:tahunan|1\s+tahun)|\bbayar\s+pajak\s+tahunan\b", "alur proses bayar pajak 1 tahun STNK asli KTP Samsat Jawa Timur"),
     (r"\bmotor\s+bekas\b|\bkendaraan\s+bekas\b|\bbalik\s+nama\b|\bbbn\s*ii\b", "Bea Balik Nama Kendaraan Bermotor BBNKB penyerahan pertama kedua Perda Jawa Timur Nomor 8 Tahun 2023"),
     (r"\bstnk\b.*\bhilang\b|\bhilang\b.*\bstnk\b", "alur proses STNK duplikat hilang Laporan Polisi BAP BPKB iklan koran Samsat Jawa Timur"),
@@ -89,7 +92,7 @@ class QueryPlanner:
         )
         is_proc = bool(
             re.search(
-                r"\b(syarat|berkas|alur|prosedur|cara\s+(?:bayar|ngurus|urus|minta|cari|melapor)|bawa\s+apa|loket|e-samsat|online|qris|jconnect|mutasi|balik\s+nama|hilang|pindah\s+(?:alamat|rumah)|ganti\s+plat|diwakilkan|pengaduan|ppid|alamat)\b",
+                r"\b(syarat|berkas|dokumen|alur|prosedur|di\s*mana|lokasi|tempat\s+bayar|cara\s+(?:bayar|ngurus|urus|minta|cari|melapor)|bawa\s+apa|loket|e-samsat|online|qris|jconnect|mutasi|balik\s+nama|hilang|pindah\s+(?:alamat|rumah)|ganti\s+plat|bukan\s+plat|plat\s+luar|diwakilkan|pengaduan|ppid|alamat)\b",
                 low,
             )
         )

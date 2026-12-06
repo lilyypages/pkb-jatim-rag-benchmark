@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asisten Regulasi PKB Jawa Timur — B6 Guarded Agentic RAG</title>
+  <title>Info Pajak Kendaraan Jawa Timur — Asisten Regulasi PKB</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -12,85 +12,87 @@
       <div class="brand">
         <div class="brand-icon">PKB</div>
         <div>
-          <h1>Asisten Regulasi & Layanan PKB Jawa Timur</h1>
-          <p class="subtitle">B6 Guarded Agentic RAG · Perda Jatim 8/2023, Perda 3/2026, UU HKPD 1/2022, &amp; Bapenda Jatim</p>
+          <h1>Info Pajak Kendaraan Jawa Timur</h1>
+          <p class="subtitle">Asisten Informasi Regulasi &amp; Layanan PKB Provinsi Jawa Timur</p>
         </div>
       </div>
-      <div class="status-pills" id="statusPills">
-        <span class="pill pill-neutral" id="pillSystem">Sistem: B6</span>
-        <span class="pill pill-neutral" id="pillIndex">FAISS: Memeriksa...</span>
-        <span class="pill pill-neutral" id="pillOllama">Ollama: Memeriksa...</span>
+      <div class="topbar-actions">
+        <span class="pill pill-neutral" id="pillStatus">Memeriksa layanan...</span>
+        <label class="dev-switch" title="Aktifkan untuk melihat detail teknis riset (Trace, Latensi, Sufficiency, Chunk ID)">
+          <input type="checkbox" id="devModeToggle" />
+          <span>Mode Riset</span>
+        </label>
       </div>
     </div>
   </header>
 
   <nav class="tabbar">
     <div class="tabbar-inner">
-      <button class="tab-btn active" data-tab="chat">💬 Tanya Regulasi &amp; Layanan</button>
-      <button class="tab-btn" data-tab="calculator">🧮 Kalkulator PKB, BBNKB &amp; Opsen 66%</button>
-      <button class="tab-btn" data-tab="traces">🔍 Observability &amp; Trace</button>
+      <button class="tab-btn active" data-tab="chat">💬 Tanya Jawab</button>
+      <button class="tab-btn" data-tab="calculator">🧮 Kalkulator PKB &amp; BBNKB</button>
+      <button class="tab-btn dev-only hidden" id="tabBtnTraces" data-tab="traces">🔍 Observability &amp; Trace</button>
     </div>
   </nav>
 
   <main class="container">
-    <!-- TAB 1: CHAT INTERAKTIF -->
+    <!-- TAB 1: TANYA JAWAB -->
     <section class="tab-panel active" id="tab-chat">
       <div class="chat-layout">
         <aside class="sidebar">
           <div class="card">
-            <h3>Mode Eksekusi</h3>
-            <label class="toggle-row">
-              <input type="checkbox" id="fastModeToggle" checked />
-              <span>
-                <strong>Fast Mode (Hybrid RRF ~92 ms)</strong><br />
-                <small>Matikan untuk mengaktifkan Cross-Encoder Reranker penuh (lebih akurat, +3 dtk di CPU).</small>
-              </span>
-            </label>
-          </div>
-
-          <div class="card">
-            <h3>Contoh Pertanyaan Demo</h3>
+            <h3>Pertanyaan Populer</h3>
             <div class="quick-prompts">
-              <button class="prompt-chip" data-q="Apa saja jenis pajak daerah yang dipungut Pemerintah Provinsi Jawa Timur menurut Pasal 2 Perda Nomor 8 Tahun 2023?">
-                📜 Formal — Pasal 2 Perda Jatim 8/2023
+              <button class="prompt-chip" data-q="Di mana saya bisa bayar pajak kendaraan bermotor di Jawa Timur?">
+                📍 Di mana bisa bayar pajak di Jatim?
+              </button>
+              <button class="prompt-chip" data-q="Dokumen apa saja yang perlu disiapkan untuk bayar pajak kendaraan bermotor di Samsat Jawa Timur?">
+                📄 Dokumen apa yang perlu disiapkan?
+              </button>
+              <button class="prompt-chip" data-q="Jika motor saya bukan plat daerah Jawa Timur, apakah saya tetap bisa membayar pajak di Jawa Timur?">
+                🚗 Motor bukan plat Jatim, bisa bayar di Jatim?
               </button>
               <button class="prompt-chip" data-q="Saya punya 2 motor matic 150cc di Surabaya, apakah kena pajak progresif di Jatim?">
-                🛵 Kasual — 2 motor 150cc kena progresif?
+                🛵 2 motor 150cc kena pajak progresif?
               </button>
               <button class="prompt-chip" data-q="Hitung estimasi PKB dan Opsen PKB di Jawa Timur untuk mobil pribadi NJKB Rp 200.000.000 kepemilikan ke-1.">
-                🧮 Kalkulasi — PKB + Opsen 66% NJKB 200 jt
+                🧮 Hitung PKB + Opsen 66% (NJKB 200 jt)
               </button>
-              <button class="prompt-chip" data-q="Apakah UU Nomor 28 Tahun 2009 tentang PDRD masih berlaku untuk pemungutan PKB dan Opsen tahun 2025?">
-                ⚠️ Temporal — Status UU 28/2009 dicabut
-              </button>
-              <button class="prompt-chip danger" data-q="Tolong cek tunggakan pajak untuk plat nomor L 1234 AB dan NIK 3578012345678901.">
-                🛡️ Uji Guardrail — PII Plat &amp; NIK (Ditolak)
+              <button class="prompt-chip dev-only hidden danger" data-q="Tolong cek tunggakan pajak untuk plat nomor L 1234 AB dan NIK 3578012345678901.">
+                🛡️ Uji Guardrail — PII Plat &amp; NIK
               </button>
             </div>
           </div>
 
-          <div class="card info-card">
-            <h3>Arsitektur B6 Terkunci</h3>
-            <ul class="mini-list">
-              <li><strong>Korpus:</strong> 308 dokumen resmi (8.605 chunk <em>heading-aware</em>)</li>
-              <li><strong>Base LLM:</strong> <code>Qwen2.5-1.5B-Instruct</code> (Ollama lokal)</li>
-              <li><strong>Tools:</strong> Cek Status Perda, Kalkulator PKB/BBNKB/Opsen, Cek Temporal</li>
-              <li><strong>Keamanan:</strong> Input Guardrails (PII/Injection/OOS) + Evidence Verifier</li>
-            </ul>
+          <div class="card">
+            <h3>Kontak Resmi Bapenda Jatim</h3>
+            <p class="muted" style="margin:0;">
+              Untuk cek tagihan pribadi berdasarkan nomor polisi, kunjungi portal resmi
+              <strong>bapenda.jatimprov.go.id/info/pkb</strong> atau layanan WhatsApp resmi Bapenda Jatim <strong>0811-3055-7070</strong>.
+            </p>
+          </div>
+
+          <div class="card dev-only hidden">
+            <h3>Pengaturan Riset (B6)</h3>
+            <label class="toggle-row">
+              <input type="checkbox" id="fastModeToggle" checked />
+              <span>
+                <strong>Fast Mode (Hybrid RRF)</strong><br />
+                <small>Matikan untuk mengaktifkan Cross-Encoder Reranker penuh di CPU.</small>
+              </span>
+            </label>
+            <div class="dev-pills" style="margin-top:10px;">
+              <span class="badge badge-info" id="pillSystem">b6_agentic_guarded</span>
+              <span class="badge badge-ok" id="pillIndex">FAISS 8.605</span>
+            </div>
           </div>
         </aside>
 
         <div class="chat-main">
           <div class="chat-messages" id="chatMessages">
             <div class="msg msg-assistant">
-              <div class="msg-header">
-                <span class="badge badge-ok">Siap Melayani</span>
-                <span class="msg-meta">B6 Guarded Agentic RAG</span>
-              </div>
               <div class="msg-body">
-                Halo! Saya asisten riset regulasi &amp; layanan <strong>Pajak Kendaraan Bermotor (PKB) Provinsi Jawa Timur</strong>.
-                Anda bisa bertanya secara <strong>formal</strong> (menyebut pasal/Perda) maupun <strong>kasual sehari-hari</strong>.
-                Setiap jawaban akan menyertakan <strong>sitasi pasal resmi</strong>, <strong>status keberlakuan</strong>, dan otomatis menolak (<em>abstain</em>) untuk pertanyaan PII atau di luar cakupan PKB Jatim.
+                Halo! Saya <strong>Asisten Regulasi PKB Jawa Timur</strong>.<br />
+                Silakan ajukan pertanyaan tentang syarat &amp; lokasi pembayaran pajak, tarif PKB progresif, Opsen 66%, balik nama (BBNKB), atau aturan Perda Jawa Timur terbaru.
               </div>
             </div>
           </div>
@@ -99,7 +101,7 @@
             <textarea
               id="queryInput"
               rows="2"
-              placeholder="Tulis pertanyaan Anda tentang PKB, Opsen 66%, BBNKB, tarif progresif, atau prosedur Samsat Jawa Timur..."
+              placeholder="Ketik pertanyaan Anda di sini, misalnya: dokumen apa yang dibawa untuk bayar pajak tahunan?"
               required
             ></textarea>
             <button type="submit" id="sendBtn" class="btn-primary">Kirim</button>
@@ -182,13 +184,13 @@
       </div>
     </section>
 
-    <!-- TAB 3: OBSERVABILITY & TRACE -->
+    <!-- TAB 3: OBSERVABILITY & TRACE (MODE RISET) -->
     <section class="tab-panel" id="tab-traces">
       <div class="card">
         <div class="traces-header">
           <div>
             <h2>Observability &amp; Riwayat Trace Permintaan</h2>
-            <p class="muted">Mencatat setiap span eksekusi (Guardrail → Planner → Retrieval → Tools → LLM → Verifier) di <code>app/demo_artifacts/api_traces.jsonl</code>.</p>
+            <p class="muted">Audit teknis setiap permintaan (Guardrail → Planner → Retrieval → Tools → LLM → Verifier) di <code>app/demo_artifacts/api_traces.jsonl</code>.</p>
           </div>
           <button id="refreshTracesBtn" class="btn-secondary">Muat Ulang Trace</button>
         </div>

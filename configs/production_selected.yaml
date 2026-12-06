@@ -5,15 +5,15 @@
 selected_system: b6_agentic_guarded
 system_config_path: configs/systems/b6_agentic_guarded.yaml
 
-# Override produksi ramah CPU/Ollama lokal berdasarkan temuan Ablasi A2 & A7:
+# Override produksi ramah CPU/Ollama lokal berdasarkan temuan Ablasi A2, A7, & UAT Tahap 7:
 overrides:
   chunking_variant: heading_aware
   retrieval_method: hybrid_rerank
-  top_k: 6
-  context_budget_tokens: 3000
+  top_k: 4
+  context_budget_tokens: 1400
   use_adaptive_planner: true
   use_verifier: true
-  max_repair_steps: 1
+  max_repair_steps: 0
   use_tools: true
   max_tool_calls: 3
 
