@@ -51,6 +51,7 @@ def run_systems(
     backend: str = "ollama",
     limit: int | None = None,
     seed: int = 42,
+    resume: bool = False,
 ) -> dict[str, Any]:
     split_path = SPLIT_MAP[split]
     out_dir = Path("experiments/runs") / ("test" if split == "test_locked" else "dev")
@@ -97,13 +98,18 @@ def run_systems(
             shared_llm=use_shared_llm,
         )
         run_label = f"{pipe.system_id}_{backend}"
-        summary = evaluate_pipeline(
-            pipeline=pipe,
-            split_path=split_path,
-            output_dir=out_dir,
-            run_label=run_label,
-            limit=limit,
-        )
+        existing_summary_path = out_dir / f"{run_label}_summary.json"
+        if resume and limit is None and existing_summary_path.is_file():
+            summary = json.loads(existing_summary_path.read_text(encoding="utf-8"))
+            LOGGER.info("[%s] Resume: memuat hasil yang sudah selesai dari %s", run_label, existing_summary_path.name)
+        else:
+            summary = evaluate_pipeline(
+                pipeline=pipe,
+                split_path=split_path,
+                output_dir=out_dir,
+                run_label=run_label,
+                limit=limit,
+            )
         comparison["systems"][sys_key] = {
             "system_id": pipe.system_id,
             "model": summary["model_name"],

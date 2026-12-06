@@ -86,3 +86,11 @@ def test_regulation_status_checker_and_casual_query_expansion() -> None:
     plan = planner.plan("motor bekas kena balik nama gak?")
     assert "BBNKB" in plan.rewritten_query
     assert plan.abstain_precheck is False
+
+
+def test_plan_and_execute_handles_trailing_period_in_bobot_and_rupiah() -> None:
+    reg = PKBToolRegistry()
+    traces = reg.plan_and_execute("Hitung PKB mobil NJKB Rp 200.000.000. dengan bobot 1,05.")
+    assert len(traces) == 1
+    assert traces[0].allowed is True
+    assert traces[0].output["bobot"] == 1.05

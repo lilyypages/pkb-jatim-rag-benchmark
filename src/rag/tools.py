@@ -332,19 +332,24 @@ class PKBToolRegistry:
 
     @staticmethod
     def _parse_rupiah(text: str) -> float | None:
-        m = re.search(r"rp\.?\s*([\d.,]+)\s*(juta|jt|miliar|ribu)?", text, flags=re.IGNORECASE)
+        m = re.search(r"rp\.?\s*(\d[\d.,]*)\s*(juta|jt|miliar|ribu)?", text, flags=re.IGNORECASE)
         if not m:
             return None
-        num_str = m.group(1)
+        num_str = m.group(1).strip(".,")
+        if not num_str:
+            return None
         unit = (m.group(2) or "").lower()
-        if unit in {"juta", "jt"}:
-            return float(num_str.replace(".", "").replace(",", ".")) * 1_000_000
-        if unit == "miliar":
-            return float(num_str.replace(".", "").replace(",", ".")) * 1_000_000_000
-        if unit == "ribu":
-            return float(num_str.replace(".", "").replace(",", ".")) * 1_000
-        digits = num_str.replace(".", "").replace(",", "")
-        return float(digits) if digits.isdigit() else None
+        try:
+            if unit in {"juta", "jt"}:
+                return float(num_str.replace(".", "").replace(",", ".")) * 1_000_000
+            if unit == "miliar":
+                return float(num_str.replace(".", "").replace(",", ".")) * 1_000_000_000
+            if unit == "ribu":
+                return float(num_str.replace(".", "").replace(",", ".")) * 1_000
+            digits = num_str.replace(".", "").replace(",", "")
+            return float(digits) if digits.isdigit() else None
+        except ValueError:
+            return None
 
     def plan_and_execute(self, query: str, max_tool_calls: int = 3) -> list[ToolCallTrace]:
         """Pilih dan jalankan tool yang relevan dengan batas budget max_tool_calls."""
@@ -410,8 +415,11 @@ class PKBToolRegistry:
                     )
                 )
             else:
-                bobot_m = re.search(r"bobot\s*([\d.,]+)", low)
-                bobot = float(bobot_m.group(1).replace(",", ".")) if bobot_m else 1.0
+                bobot_m = re.search(r"bobot\s*(\d+(?:[.,]\d+)?)", low)
+                try:
+                    bobot = float(bobot_m.group(1).replace(",", ".").rstrip(".")) if bobot_m else 1.0
+                except ValueError:
+                    bobot = 1.0
                 ownership = 2 if any(k in low for k in ("kedua", "ke-2", "progresif")) else 1
                 vcat = "angkutan_umum" if "angkutan umum" in low else "pribadi"
                 wheels = 2 if "motor" in low else 4

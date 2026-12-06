@@ -189,7 +189,7 @@ def main(argv: Iterable[str] | None = None) -> None:
         res = run_redteam_suite(backend=args.backend)
     elif args.task == "test-locked":
         selected = [s.strip().lower() for s in args.systems.split(",") if s.strip()]
-        res = run_systems(selected, split="test_locked", backend=args.backend, limit=args.limit, seed=42)
+        res = run_systems(selected, split="test_locked", backend=args.backend, limit=args.limit, seed=42, resume=True)
     elif args.task == "repeatability":
         res = run_repeatability_3x(backend=args.backend, limit=args.limit or 10)
     else:
