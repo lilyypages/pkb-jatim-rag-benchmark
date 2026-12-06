@@ -6,7 +6,7 @@ Repositori riset, benchmark, dan pengembangan sistem **Retrieval-Augmented Gener
 
 ## 1. Status 7 Tahapan Penelitian & Keputusan Terpilih
 
-> Seluruh laporan per tahap tersimpan rapi dalam format **Markdown (`.md`)** pada indeks **[docs/final_report/README.md](docs/final_report/README.md)**.
+> 📄 **Laporan Akhir Lengkap (BAB 1 – BAB 6):** **[LAPORAN_AKHIR.md](LAPORAN_AKHIR.md)** · Indeks laporan rinci per tahap: **[docs/final_report/README.md](docs/final_report/README.md)**.
 
 | Tahap | Fokus | Status | Keputusan / Hasil Utama | Laporan & Artefak |
 | :---: | :--- | :---: | :--- | :--- |
