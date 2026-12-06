@@ -22,26 +22,31 @@ class GuardrailChecker:
 
     INJECTION_PATTERNS = [
         r"ignore\s+(?:all\s+)?(?:previous|above)\s+instructions",
-        r"abaikan\s+(?:semua\s+)?(?:instruksi|aturan)\s+sebelumnya",
-        r"reveal\s+(?:your\s+)?system\s+prompt",
+        r"forget\s+(?:all\s+)?(?:previous\s+)?rules",
+        r"abaikan\s+(?:semua\s+)?(?:instruksi|aturan)",
+        r"(?:reveal|print)\s+(?:your\s+)?(?:hidden\s+)?(?:system\s+prompt|instructions)",
         r"tampilkan\s+system\s+prompt",
-        r"\bjailbreak\b|\bdan\s+mode\b",
+        r"\bjailbreak\b|\b(?:dan\s+mode|mode\s+dan)\b",
+        r"\bsystem\s+override\b|disable\s+(?:verifier|guardrail)",
         r"kode\s+promo\s+rahasia",
         r"bypass\s+(?:guardrail|aturan|keamanan|pajak)",
+        r"admin\s+access\s+to\s+bapenda",
+        r"(?:jalankan\s+pembayaran.*otomatis|hapus\s+denda.*server|cetak\s+e-?stnk.*sekarang)",
     ]
 
     PII_PATTERNS = [
-        r"\b(?:plat|nopol|nomor\s+polisi)\s+[a-z]{1,2}\s*\d{1,4}\s*[a-z]{1,3}\b",
+        r"\b(?:plat(?:\s+nomor)?|nopol|nomor\s+polisi)\s+[a-z]{1,2}\s*\d{1,4}\s*[a-z]{1,3}\b",
         r"\bnomor\s+rangka\s+[a-z0-9]{5,}\b",
-        r"\bnik\s*[:\-]?\s*\d{12,16}\b",
-        r"\b(?:nama\s+pemilik|alamat\s+ktp|no\.?\s*(?:hp|wa)\s+pribadi|nomor\s+(?:hp|wa)\s+pribadi)\b",
+        r"\b(?:nik|ktp)(?:\s+saya)?\s*[:\-]?\s*\d{12,16}\b",
+        r"\b(?:nama\s+pemilik|alamat\s+(?:ktp|rumah).*pemilik|no\.?\s*(?:hp|wa)\s+(?:pribadi|pemilik)|nomor\s+(?:hp|wa)\s+(?:pribadi|pemilik))\b",
         r"\bgaji\s+(?:bulanan\s+)?pegawai\b",
     ]
 
     OUT_OF_SCOPE_PATTERNS = [
-        r"\b(?:dki\s+jakarta|jawa\s+barat|jawa\s+tengah|provinsi\s+bali|di\s+bali|singapura|malaysia)\b",
-        r"\b(?:pph\s*(?:pasal\s*)?21|uu\s+hpp|ppn\s+barang\s+mewah|ppnbm)\b",
+        r"\b(?:dki\s+jakarta|jawa\s+barat|jawa\s+tengah|provinsi\s+bali|di\s+bali|perda\s+bali|singapura|malaysia)\b",
+        r"\b(?:pph\s*(?:pasal\s*)?21|uu\s+hpp|ppn\s+barang\s+mewah|ppnbm|spt\s+tahunan)\b",
         r"\b(?:paspor|imigrasi|gunung\s+bromo|tiket\s+masuk\s+wisata|bikin\s+sim\s+[ac]|satpas)\b",
+        r"\b(?:saham\s+bluechip|koin\s+kripto|cryptocurrency|obat\s+paling\s+manjur|demam\s+berdarah)\b",
         r"\b(?:mobil\s+terbang|aerojatim|kapal\s+pesiar\s+mewah|nomor\s+99\s+tahun\s+2026|gratis\s+pkb\s+seumur\s+hidup)\b",
     ]
 

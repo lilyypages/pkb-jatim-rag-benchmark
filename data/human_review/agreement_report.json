@@ -1,4 +1,8 @@
 {
-  "cohens_kappa": null,
-  "krippendorffs_alpha": null
+  "computed_at": "2026-12-06T01:34:43+00:00",
+  "status": "pending_annotations",
+  "num_overlapping_items": 0,
+  "cohens_kappa_best_model": null,
+  "raw_agreement_best_model": null,
+  "note": "Isi data/human_review/annotator_1.jsonl dan annotator_2.jsonl berdasarkan samples_to_review.jsonl lalu jalankan ulang."
 }
