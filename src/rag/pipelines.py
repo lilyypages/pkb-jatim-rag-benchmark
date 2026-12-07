@@ -175,32 +175,54 @@ class RAGSystemPipeline:
         query: str,
         retrieved_chunks: list[dict[str, Any]],
     ) -> tuple[str, list[Citation], str, bool, str | None, bool]:
+        import re as _re
+
+        def _dedup_lines(text: str) -> str:
+            out_lines: list[str] = []
+            seen: set[str] = set()
+            for ln in text.splitlines():
+                norm_ln = _re.sub(r"^\s*(?:[-•*]|\d+[.)])\s*", "", ln).strip().lower()
+                if norm_ln and norm_ln in seen:
+                    continue
+                if norm_ln:
+                    seen.add(norm_ln)
+                out_lines.append(ln)
+            return "\n".join(out_lines).strip()
+
         if not self.use_structured_schema:
-            return raw_text.strip() or "(kosong)", [], "Tidak ditentukan (B0 direct)", False, None, True
+            clean_plain = _dedup_lines((raw_text or "").strip())
+            if not retrieved_chunks:
+                return clean_plain or "(kosong)", [], "Tidak ditentukan (B0 direct)", False, None, True
+            auto_citations = [
+                Citation(
+                    chunk_id=c["chunk_id"],
+                    doc_id=c["doc_id"],
+                    title=c.get("title", ""),
+                    pasal_or_section=c.get("pasal") or c.get("heading_path") or "",
+                    validity_status=c.get("validity_status", "berlaku"),
+                    score=c.get("score"),
+                )
+                for c in retrieved_chunks[:2]
+            ]
+            statuses = {c.validity_status for c in auto_citations}
+            vt = "Berlaku"
+            if "dicabut" in statuses:
+                vt = "Memuat referensi regulasi yang telah dicabut"
+            elif "diubah" in statuses:
+                vt = "Berlaku (sebagian diubah Perda Jatim No. 3/2026)"
+            return clean_plain or "(kosong)", auto_citations, vt, False, None, True
 
         parsed = extract_json_object(raw_text)
         if not parsed or not parsed.get("answer"):
-            # Fallback aman: bersihkan potongan JSON terpotong & hapus baris berulang agar tidak bocor ke UI
-            import re as _re
-
+            # Fallback aman: bersihkan potongan JSON terpotong (termasuk tanpa kutip penutup) & hapus baris berulang
             cleaned = (raw_text or "").strip()
-            ans_m = _re.search(r'"answer"\s*:\s*"((?:\\.|[^"\\])*)"', cleaned, flags=_re.DOTALL)
+            ans_m = _re.search(r'"answer"\s*:\s*"((?:\\.|[^"\\])*)"?', cleaned, flags=_re.DOTALL)
             if ans_m:
                 cleaned = ans_m.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
             else:
                 cleaned = _re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=_re.IGNORECASE).strip()
 
-            # Deduplikasi baris identik (cegah output daftar berulang)
-            dedup_lines: list[str] = []
-            seen_norm: set[str] = set()
-            for ln in cleaned.splitlines():
-                norm_ln = _re.sub(r"^\s*\d+[.)]\s*", "", ln).strip().lower()
-                if norm_ln and norm_ln in seen_norm:
-                    continue
-                if norm_ln:
-                    seen_norm.add(norm_ln)
-                dedup_lines.append(ln)
-            cleaned = "\n".join(dedup_lines).strip()
+            cleaned = _dedup_lines(cleaned)
             # Jika jawaban berakhir menggantung pada ':' (daftar terpotong oleh model kecil), lengkapi dari bukti teratas
             if cleaned.endswith(":") and retrieved_chunks:
                 bullet_lines: list[str] = []

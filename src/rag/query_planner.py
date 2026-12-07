@@ -27,7 +27,8 @@ CASUAL_EXPANSION_RULES: list[tuple[str, str]] = [
     (r"\b(?:mobil|motor|kendaraan)\s+listrik\b", "kendaraan bermotor listrik berbasis baterai KBLBB dasar pengenaan 0 persen Permendagri 11 Tahun 2026"),
     (r"\bangkutan\s+umum\b", "tarif PKB 0,5 persen angkutan umum Pasal 7 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023"),
     (r"\bnjkb\b|\bbobot\b", "NJKB bobot kerusakan jalan dasar pengenaan PKB Pasal 6 Perda Jatim 8 Tahun 2023 Permendagri 7 Tahun 2025 11 Tahun 2026"),
-    (r"\btelat\b|\btunggakan\b|\bsurat\s+paksa\b|\bpenagihan\b", "pemeriksaan penagihan pajak daerah surat paksa PP 35 Tahun 2023 PMK 7 Tahun 2025"),
+    (r"\btelat\b|\bjatuh\s+tempo\b|\bdenda\b|\btunggakan\b", "sanksi administratif bunga keterlambatan pembayaran PKB denda pajak kendaraan bermotor Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 Samsat pembebasan denda"),
+    (r"\bsurat\s+paksa\b|\bpenagihan\b", "pemeriksaan penagihan pajak daerah surat paksa PP 35 Tahun 2023 PMK 7 Tahun 2025"),
 ]
 
 

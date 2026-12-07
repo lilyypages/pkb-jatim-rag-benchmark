@@ -30,6 +30,11 @@
       "current": "v1.0",
       "file": "agent_system_v1.txt",
       "changelog": ["v1.0: Tool calling contract and guardrails"]
+    },
+    "citizen_local": {
+      "current": "v1.0",
+      "file": "citizen_local_v1.txt",
+      "changelog": ["v1.0: Fast plain-text grounded citizen prompt for local 1.5B Ollama UI"]
     }
   }
 }

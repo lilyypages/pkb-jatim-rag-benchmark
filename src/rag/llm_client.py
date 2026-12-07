@@ -123,6 +123,55 @@ class LLMClient:
         base.eval()
         self._hf_model = base
 
+    def _generate_ollama_native(
+        self,
+        prompt: str,
+        system_prompt: str | None,
+        expect_json: bool = False,
+    ) -> tuple[str, UsageStats]:
+        """Panggil endpoint native Ollama /api/chat agar repeat_penalty, repeat_last_n, & num_ctx benar-benar aktif."""
+        t0 = time.perf_counter()
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        native_base = self.ollama_base_url.replace("/v1", "").rstrip("/")
+        url = f"{native_base}/api/chat"
+        payload: dict[str, Any] = {
+            "model": self.ollama_model,
+            "messages": messages,
+            "stream": False,
+            "options": {
+                "temperature": 0.1 if self.temperature == 0.0 else self.temperature,
+                "top_p": 0.9,
+                "repeat_penalty": 1.28,
+                "repeat_last_n": 128,
+                "num_predict": min(self.max_tokens, 260),
+                "num_ctx": 2560,
+                "seed": self.seed,
+            },
+        }
+        if expect_json:
+            payload["format"] = "json"
+
+        resp = requests.post(url, json=payload, timeout=self.timeout_seconds)
+        resp.raise_for_status()
+        data = resp.json()
+        text = ((data.get("message") or {}).get("content") or "").strip()
+        in_tok = int(data.get("prompt_eval_count") or estimate_tokens_simple(prompt))
+        out_tok = int(data.get("eval_count") or estimate_tokens_simple(text))
+        latency = (time.perf_counter() - t0) * 1000.0
+        return text, UsageStats(
+            model_name=self._active_model_label,
+            backend="ollama",
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            total_tokens=in_tok + out_tok,
+            latency_ms=round(latency, 2),
+            estimated_cost_usd=0.0,
+        )
+
     def _generate_openai_style(
         self,
         base_url: str,
@@ -306,10 +355,7 @@ class LLMClient:
         if self.backend == "mock":
             return self._generate_mock(prompt, expect_json=expect_json)
         if self.backend == "ollama":
-            return self._generate_openai_style(
-                base_url=self.ollama_base_url,
-                model=self.ollama_model,
-                api_key="ollama",
+            return self._generate_ollama_native(
                 prompt=prompt,
                 system_prompt=system_prompt,
                 expect_json=expect_json,
