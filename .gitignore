@@ -38,9 +38,10 @@ data/indexes/fixed/*
 !data/indexes/fixed/.gitkeep
 !data/indexes/fixed/vector_store_info.json
 
-data/indexes/heading_aware/*
-!data/indexes/heading_aware/.gitkeep
-!data/indexes/heading_aware/vector_store_info.json
+# Index produksi (heading_aware) ikut di-track agar siap pakai setelah git clone / Docker
+# data/indexes/heading_aware/*
+# !data/indexes/heading_aware/.gitkeep
+# !data/indexes/heading_aware/vector_store_info.json
 
 data/indexes/hierarchical/*
 !data/indexes/hierarchical/.gitkeep

@@ -1,0 +1,13 @@
+# Override untuk laptop/server dengan GPU NVIDIA (menjalankan Ollama di GPU)
+# Cara pakai:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

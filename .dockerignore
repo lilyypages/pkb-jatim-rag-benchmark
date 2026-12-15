@@ -1,0 +1,23 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.ipynb_checkpoints
+.env
+
+# Data mentah, hasil chunking mentah, dan index non-produksi
+data/raw/
+data/processed/
+data/indexes/fixed/
+data/indexes/hierarchical/
+
+# Log eksperimen & model lokal
+experiments/runs/
+experiments/models/
+*.zip
+stage4_colab_outputs/
+app/demo_artifacts/api_traces.jsonl
