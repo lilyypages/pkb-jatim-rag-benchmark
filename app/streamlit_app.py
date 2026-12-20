@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -249,7 +250,13 @@ def render_sources(citations: list[dict[str, Any]], dev_mode: bool) -> None:
 
 def render_assistant_message(msg: dict[str, Any], dev_mode: bool) -> None:
     with st.chat_message("assistant"):
-        st.markdown('<div class="role-label">Asisten</div>', unsafe_allow_html=True)
+        elapsed_sec = msg.get("elapsed_sec")
+        if isinstance(elapsed_sec, (int, float)):
+            time_label = f"{elapsed_sec:.2f} detik" if elapsed_sec < 1.0 else f"{elapsed_sec:.1f} detik"
+            header_txt = f"Asisten &middot; {time_label}"
+        else:
+            header_txt = "Asisten"
+        st.markdown(f'<div class="role-label">{header_txt}</div>', unsafe_allow_html=True)
         if msg.get("abstain"):
             st.caption("Permintaan dibatasi atau berada di luar cakupan regulasi PKB Jawa Timur.")
         st.markdown(msg.get("answer") or "Maaf, tidak ada jawaban yang dapat ditampilkan.")
@@ -271,6 +278,7 @@ def render_assistant_message(msg: dict[str, Any], dev_mode: bool) -> None:
 
 
 def run_query(state: AppState, query: str, fast_mode: bool) -> dict[str, Any]:
+    t0 = time.perf_counter()
     pipeline = state.get_pipeline()
     resp, trace, fallback_used = run_with_graceful_fallback(
         pipeline=pipeline,
@@ -279,6 +287,7 @@ def run_query(state: AppState, query: str, fast_mode: bool) -> dict[str, Any]:
         fast_method=state.fast_retrieval_method,
         allow_extractive_fallback=state.allow_fallback,
     )
+    elapsed_sec = round(time.perf_counter() - t0, 2)
     resp_dict = resp.model_dump()
     verifier = resp_dict.get("verifier") or {}
     suff = verifier.get("evidence_sufficiency_score")
@@ -303,6 +312,7 @@ def run_query(state: AppState, query: str, fast_mode: bool) -> dict[str, Any]:
         "citations": resp_dict.get("citations") or [],
         "tool_calls": resp_dict.get("tool_calls") or [],
         "trace": trace,
+        "elapsed_sec": elapsed_sec,
         "fallback_used": fallback_used,
         "sufficiency": suff_str,
     }
@@ -402,9 +412,9 @@ def main() -> None:
 
         st.divider()
         fast_mode = st.toggle(
-            "Mode Cepat (Hybrid RRF)",
-            value=True,
-            help="Melewati cross-encoder reranker agar pencarian lebih cepat di CPU.",
+            "Mode Cepat (Tanpa Reranker)",
+            value=False,
+            help="Nonaktif = Hybrid + Cross-Encoder Reranker (lebih presisi). Aktif = Hybrid RRF saja (lebih cepat).",
         )
         dev_mode = st.toggle(
             "Mode Pengembang",

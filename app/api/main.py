@@ -78,6 +78,16 @@ class AppState:
                 overrides=overrides,
                 backend_override=self.backend,
             )
+            if self.backend == "ollama" and self.ollama_model:
+                # Jika model target (mis. qwen2.5:3b) sedang diunduh, pakai sementara qwen2.5:1.5b jika tersedia
+                status = self.check_ollama()
+                chosen = self.ollama_model
+                if status.get("online") and not status.get("model_installed"):
+                    avail = status.get("available_models") or []
+                    if any("qwen2.5:1.5b" in m for m in avail):
+                        chosen = "qwen2.5:1.5b"
+                self._pipeline.llm.ollama_model = chosen
+                self._pipeline.llm._active_model_label = chosen
         return self._pipeline
 
     def check_ollama(self) -> dict[str, Any]:

@@ -5,14 +5,14 @@
 selected_system: b6_agentic_guarded
 system_config_path: configs/systems/b6_agentic_guarded.yaml
 
-# Override produksi ramah CPU/Ollama lokal berdasarkan temuan Ablasi A2, A7, & UAT Tahap 7:
+# Override produksi ramah CPU/Ollama lokal berdasarkan temuan Ablasi A2, A7, & Audit Tahap 7:
 overrides:
   prompt_key: citizen_local
   use_structured_schema: false
   chunking_variant: heading_aware
-  retrieval_method: hybrid
-  top_k: 3
-  context_budget_tokens: 900
+  retrieval_method: hybrid_rerank
+  top_k: 2
+  context_budget_tokens: 700
   use_adaptive_planner: true
   use_verifier: true
   max_repair_steps: 0
@@ -22,7 +22,7 @@ overrides:
 # Mode backend & fallback graceful
 runtime:
   default_backend: ollama
-  ollama_model: qwen2.5:1.5b
+  ollama_model: qwen2.5:3b
   ollama_base_url: http://localhost:11434/v1
   fast_retrieval_method: hybrid
   enable_extractive_fallback_when_llm_offline: true
