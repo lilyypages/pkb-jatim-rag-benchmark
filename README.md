@@ -29,7 +29,7 @@ cd pkb-jatim-rag-benchmark
   ```
 
 Setelah container berjalan (`ollama` + `ollama-init` mengunduh `qwen2.5:1.5b` otomatis pada run pertama), buka browser di:
-**`http://localhost:8000`**
+**`http://localhost:8501`**
 
 > Panduan lengkap tim (edit kode, ganti model Qwen, menjalankan tanpa Docker, atau pakai API eksternal seperti Groq) tersedia di **[PANDUAN_DOCKER_DAN_TIM.md](PANDUAN_DOCKER_DAN_TIM.md)**.
 
@@ -59,7 +59,10 @@ flowchart LR
 pip install -e ".[dev]"
 pytest -v
 
-# Jalankan server Web UI & API lokal (memerlukan Ollama atau API key di .env)
+# Jalankan aplikasi Web UI Streamlit (memerlukan Ollama atau API key di .env)
+streamlit run app/streamlit_app.py --server.port 8501
+
+# Atau jalankan backend FastAPI
 uvicorn app.api.main:app --reload --port 8000
 
 # Uji cepat pipeline B0–B6 via Ollama

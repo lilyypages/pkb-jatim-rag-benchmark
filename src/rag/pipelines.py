@@ -189,8 +189,24 @@ class RAGSystemPipeline:
                 out_lines.append(ln)
             return "\n".join(out_lines).strip()
 
+        def _strip_json_wrapper(text: str) -> str:
+            cleaned = (text or "").strip()
+            if not cleaned:
+                return ""
+            # Jika model tetap mengeluarkan objek JSON utuh, ambil field "answer"
+            maybe_parsed = extract_json_object(cleaned)
+            if isinstance(maybe_parsed, dict) and maybe_parsed.get("answer"):
+                return str(maybe_parsed["answer"]).strip()
+            # Jika JSON terpotong sebelum kutip/kurung penutup, ekstrak nilai "answer" dengan regex
+            ans_m = _re.search(r'"answer"\s*:\s*"((?:\\.|[^"\\])*)"?', cleaned, flags=_re.DOTALL)
+            if ans_m:
+                return ans_m.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
+            # Hapus pagar markdown code block jika ada
+            cleaned = _re.sub(r"^```(?:json|markdown|text)?\s*|\s*```$", "", cleaned, flags=_re.IGNORECASE).strip()
+            return cleaned
+
         if not self.use_structured_schema:
-            clean_plain = _dedup_lines((raw_text or "").strip())
+            clean_plain = _dedup_lines(_strip_json_wrapper(raw_text or ""))
             if not retrieved_chunks:
                 return clean_plain or "(kosong)", [], "Tidak ditentukan (B0 direct)", False, None, True
             auto_citations = [

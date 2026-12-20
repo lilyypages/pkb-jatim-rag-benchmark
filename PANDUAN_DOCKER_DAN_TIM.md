@@ -35,8 +35,8 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 ```
 
 ### Mengakses Aplikasi
-- Saat pertama kali dijalankan, service `ollama-init` akan otomatis mengunduh model `qwen2.5:1.5b`, dan `pkb-api` akan mengunduh model embedding `intfloat/multilingual-e5-small` (disimpan di Docker volume agar tidak perlu download ulang).
-- Buka browser dan akses: **`http://localhost:8000`**
+- Saat pertama kali dijalankan, service `ollama-init` akan otomatis mengunduh model `qwen2.5:1.5b`, dan `pkb-app` akan mengunduh model embedding `intfloat/multilingual-e5-small` (disimpan di Docker volume agar tidak perlu download ulang).
+- Buka browser dan akses: **`http://localhost:8501`**
 - Untuk menghentikan container:
   ```bash
   docker compose down
@@ -63,7 +63,7 @@ Jika ingin menjalankan langsung di Python lokal (misalnya untuk debugging cepat)
 ```bash
 pip install -e .
 ollama pull qwen2.5:1.5b
-uvicorn app.api.main:app --reload --port 8000
+streamlit run app/streamlit_app.py --server.port 8501
 ```
 
 Atau jika ingin menggunakan **API eksternal** (seperti Groq / OpenAI-compatible) agar respons cepat di laptop CPU, buat file `.env` di root proyek:

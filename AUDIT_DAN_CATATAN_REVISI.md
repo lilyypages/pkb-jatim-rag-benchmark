@@ -10,6 +10,7 @@ Dari hasil uji coba pada aplikasi lokal ([`configs/production_selected.yaml`](co
 1. **Latensi query sangat lama di CPU:** Satu pertanyaan membutuhkan waktu hingga `~51 detik` (`51327 ms` pada `hasil_ujicoba.md`).
 2. **Output LLM mengalami repetisi / loop:** Pada beberapa pertanyaan, model mengulang kalimat/poin bernomor yang sama secara berulang-ulang (misalnya mengulang *"Kantor Pemerintah Daerah (KPD)..."* atau *"Surat Keterangan Jasa Pemakaian Kendaraan Berat..."*).
 3. **Output masih sering meleset / halusinasi:** Contohnya menyebut istilah yang salah (*"Kartu Tanda Lahir (KTP)"*, *"Kantor Pajak Daerah (KPD)"*) atau mengambil sumber berita pemutihan saat ditanya lokasi pembayaran pajak.
+4. **Jawaban kadang tampil mentah sebagai kode / JSON (`{ "answer": "..." }` atau ```` ```json ````):** Pada mode produksi (`use_structured_schema: false`), jika model `qwen2.5:1.5b` tetap mengeluarkan format JSON atau terpotong sebelum tutup kurung `}`, teks JSON mentah ikut tampil ke pengguna.
 
 ---
 
@@ -45,8 +46,12 @@ Dari hasil uji coba pada aplikasi lokal ([`configs/production_selected.yaml`](co
     2. Jalankan `ollama pull <nama_model>` (atau update `docker-compose.yml` pada `ollama-init`).
   - Jika membutuhkan respons cepat (`~1–2 detik`) dan akurasi tinggi tanpa bergantung pada GPU lokal, backend dapat dialihkan ke API eksternal (`PKB_APP_BACKEND=openai_compatible`).
 
-### D. Tampilan UI (Masukan Pengguna)
-- Di [`hasil_ujicoba.md`](hasil_ujicoba.md), pengguna mencatat bahwa informasi teknis seperti *"Lihat Trace & Latensi"* tidak perlu ditampilkan secara menonjol untuk pengguna awam/masyarakat (sebaiknya disembunyikan di balik mode pengembang/debug).
+### D. Parser Output & Tampilan UI (Bug Jawaban Muncul sebagai Kode/JSON)
+- **Akar bug yang ditemukan di kode:** Di [`src/rag/pipelines.py`](src/rag/pipelines.py#L191-L193), ketika `use_structured_schema: false` (setting produksi di `configs/production_selected.yaml`), fungsi hanya memanggil `_dedup_lines(raw_text)` **tanpa** mengekstrak isi `"answer"` maupun menghapus pagar ```` ```json ... ``` ````. Akibatnya, jika `qwen2.5:1.5b` mengeluarkan JSON mentah atau terpotong, seluruh string kode JSON langsung tampil di UI.
+- **Status UI (`app/ui/app.js`):** Toggle *Mode Riset* (`dev-only`) untuk menyembunyikan trace & latensi dari masyarakat sudah ada, namun rendering jawaban masih menampilkan `escHtml(resp.answer)` mentah sehingga sisa escape `\n` atau markdown/JSON dari LLM belum dibersihkan.
+- **Rekomendasi revisi:**
+  1. Terapkan pembersih JSON/code-fence + ekstraktor `"answer"` pada **semua** mode (baik `use_structured_schema: true` maupun `false`) di [`src/rag/pipelines.py`](src/rag/pipelines.py).
+  2. Pastikan sisa karakter escape (`\n`, `\"`) dan fence ```` ``` ```` selalu dibersihkan sebelum dikirim ke frontend.
 
 ---
 
@@ -54,7 +59,7 @@ Dari hasil uji coba pada aplikasi lokal ([`configs/production_selected.yaml`](co
 
 | Prioritas | Komponen | Target Perbaikan |
 | :--- | :--- | :--- |
-| **1 (Tinggi)** | **Retrieval & Metadata** | Pisahkan/turunkan prioritas dokumen berita (`berlaku_periodik`) untuk query prosedural umum; naikkan `top_k` & uji `hybrid_rerank`. |
-| **2 (Tinggi)** | **Embedding** | Evaluasi & rebuild index menggunakan `BAAI/bge-m3` atau `intfloat/multilingual-e5-large` (uji apakah recall regulasi meningkat). |
-| **3 (Tinggi)** | **LLM (Update Qwen)** | Upgrade dari `qwen2.5:1.5b` ke `qwen2.5:3b` / `qwen2.5:7b` (di GPU/Docker GPU) atau gunakan API eksternal agar lebih cepat & bebas repetisi. |
-| **4 (Sedang)** | **UI / UX** | Sederhanakan tampilan jawaban untuk masyarakat; sembunyikan detail trace/latensi ke toggle debug. |
+| **1 (Kritis / Cepat)** | **Parser Output (`pipelines.py`)** | Bersihkan fence ```` ```json ```` & ekstrak teks `"answer"` meski `use_structured_schema: false`, agar UI tidak pernah menampilkan kode/JSON mentah. |
+| **2 (Tinggi)** | **Retrieval & Metadata** | Pisahkan/turunkan prioritas dokumen berita (`berlaku_periodik`) untuk query prosedural umum; naikkan `top_k` & uji `hybrid_rerank`. |
+| **3 (Tinggi)** | **Embedding** | Evaluasi & rebuild index menggunakan `BAAI/bge-m3` atau `intfloat/multilingual-e5-large` (uji apakah recall regulasi meningkat). |
+| **4 (Tinggi)** | **LLM (Update Qwen)** | Upgrade dari `qwen2.5:1.5b` ke `qwen2.5:3b` / `qwen2.5:7b` (di GPU/Docker GPU) atau gunakan API eksternal agar lebih cepat & bebas repetisi. |

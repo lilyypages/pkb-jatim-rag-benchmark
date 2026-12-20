@@ -25,11 +25,11 @@ services:
     entrypoint: ["/bin/sh", "-c", "ollama pull qwen2.5:1.5b"]
     restart: "no"
 
-  pkb-api:
+  pkb-app:
     build: .
-    container_name: pkb-rag-api
+    container_name: pkb-rag-app
     ports:
-      - "8000:8000"
+      - "8501:8501"
     depends_on:
       ollama:
         condition: service_healthy
