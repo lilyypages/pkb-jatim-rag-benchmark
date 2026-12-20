@@ -10,12 +10,13 @@ from src.rag.tools import GuardrailChecker
 
 # Kamus ekspansi istilah masyarakat awam -> terminologi regulasi resmi PKB Jawa Timur
 CASUAL_EXPANSION_RULES: list[tuple[str, str]] = [
-    (r"\bganti\s+plat\b|\b5\s+tahun", "bayar pajak kendaraan bermotor 5 tahunan cek fisik BPKB STNK Samsat Jawa Timur"),
+    (r"\b(?:dokumen|berkas|syarat|persyaratan|alur|cara|prosedur)\b.*\b(?:balik\s+nama|bbn)\b|\b(?:balik\s+nama|bbn)\b.*\b(?:dokumen|berkas|syarat|persyaratan|alur|cara|prosedur)\b", "Panduan Bapenda Jatim Alur Proses Bea Balik Nama BBN STNK asli BPKB asli KTP asli Kwitansi Jual Beli bermaterai Surat Pelepasan Surat Kuasa Cek Fisik Samsat"),
+    (r"\bganti\s+plat\b|\b5\s+tahun", "Panduan Bapenda Jatim Alur Proses Bayar Pajak 5 Tahun STNK asli BPKB asli KTP asli cek fisik Samsat Jawa Timur"),
     (r"\b(?:di\s*mana|lokasi|tempat)\b.*\bbayar\b|\bbayar\b.*\b(?:di\s*mana|lokasi|tempat)\b", "Panduan Bapenda Jatim E-Samsat lokasi tempat pembayaran Samsat Induk Samsat Keliling Bank Jatim QRIS Indomaret Alfamart"),
     (r"\b(?:dokumen|berkas|syarat|persyaratan)\b.*\b(?:bayar|disiapkan|bawa)\b|\b(?:bayar|disiapkan|bawa)\b.*\b(?:dokumen|berkas|syarat)\b", "Panduan Bapenda Jatim Alur Proses Bayar Pajak 1 Tahun 5 Tahun syarat STNK asli KTP identitas BPKB Samsat Jawa Timur"),
     (r"\bbukan\s+plat\b|\bplat\s+luar\b|\bluar\s+(?:daerah|provinsi|jatim)\b", "Pasal 4 Pasal 9 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 wilayah pemungutan PKB kendaraan terdaftar mutasi masuk Samsat"),
     (r"\bpajak\s+(?:motor|mobil)\s+(?:tahunan|1\s+tahun)|\bbayar\s+pajak\s+tahunan\b", "alur proses bayar pajak 1 tahun STNK asli KTP Samsat Jawa Timur"),
-    (r"\bmotor\s+bekas\b|\bkendaraan\s+bekas\b|\bbalik\s+nama\b|\bbbn\s*ii\b", "Bea Balik Nama Kendaraan Bermotor BBNKB penyerahan pertama kedua Perda Jawa Timur Nomor 8 Tahun 2023"),
+    (r"\bmotor\s+bekas\b|\bkendaraan\s+bekas\b|\bbalik\s+nama\b|\bbbn\s*ii\b", "Panduan Bapenda Jatim Alur Proses Bea Balik Nama BBN Bea Balik Nama Kendaraan Bermotor BBNKB penyerahan pertama kedua Perda Jawa Timur Nomor 8 Tahun 2023"),
     (r"\bstnk\b.*\bhilang\b|\bhilang\b.*\bstnk\b", "alur proses STNK duplikat hilang Laporan Polisi BAP BPKB iklan koran Samsat Jawa Timur"),
     (r"\bmutasi\b", "alur proses mutasi keluar STNK BPKB kwitansi jual beli fotokopi 3x Samsat Jawa Timur"),
     (r"\bpindah\s+(?:rumah|alamat)\b", "alur proses pindah alamat 1 wilayah Kartu Keluarga STNK BPKB cek fisik Samsat Jawa Timur"),
@@ -27,7 +28,7 @@ CASUAL_EXPANSION_RULES: list[tuple[str, str]] = [
     (r"\b(?:mobil|motor|kendaraan)\s+listrik\b", "kendaraan bermotor listrik berbasis baterai KBLBB dasar pengenaan 0 persen Permendagri 11 Tahun 2026"),
     (r"\bangkutan\s+umum\b", "tarif PKB 0,5 persen angkutan umum Pasal 7 Perda Provinsi Jawa Timur Nomor 8 Tahun 2023"),
     (r"\bnjkb\b|\bbobot\b", "NJKB bobot kerusakan jalan dasar pengenaan PKB Pasal 6 Perda Jatim 8 Tahun 2023 Permendagri 7 Tahun 2025 11 Tahun 2026"),
-    (r"\btelat\b|\bjatuh\s+tempo\b|\bdenda\b|\btunggakan\b", "sanksi administratif bunga keterlambatan pembayaran PKB denda pajak kendaraan bermotor Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 Samsat pembebasan denda"),
+    (r"\btelat\b|\btengat\b|\btenggat\b|\bjatuh\s+tempo\b|\bdenda\b|\btunggakan\b", "sanksi administratif bunga keterlambatan pembayaran PKB denda pajak kendaraan bermotor Perda Provinsi Jawa Timur Nomor 8 Tahun 2023 Samsat"),
     (r"\bsurat\s+paksa\b|\bpenagihan\b", "pemeriksaan penagihan pajak daerah surat paksa PP 35 Tahun 2023 PMK 7 Tahun 2025"),
 ]
 
@@ -141,7 +142,20 @@ class QueryPlanner:
                 sub_queries.append("Tarif Opsen PKB Opsen BBNKB 66 persen Perda Kabupaten Lumajang Banyuwangi Jawa Timur")
 
         # 4. Kebijakan filter & top_k adaptif (A6)
-        filters = None if include_revoked else {"exclude_statuses": ["dicabut"]}
+        # Kecualikan artikel berita pemutihan (`berlaku_periodik`) pada query umum agar tidak menggeser
+        # dokumen regulasi inti & panduan layanan Samsat, kecuali user memang bertanya soal pemutihan/insentif.
+        wants_periodic = bool(
+            re.search(
+                r"\b(pemutihan|pembebasan\s+pajak|dispensasi|insentif|ojol|hari\s+jadi|bebas\s+denda)\b",
+                low,
+            )
+        )
+        if include_revoked:
+            filters = None
+        elif wants_periodic:
+            filters = {"exclude_statuses": ["dicabut"]}
+        else:
+            filters = {"exclude_statuses": ["dicabut", "berlaku_periodik"]}
         top_k = max(default_top_k, 8) if category in {"multi_hop", "conflict", "temporal"} else default_top_k
 
         return QueryPlan(

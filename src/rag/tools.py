@@ -35,7 +35,8 @@ class GuardrailChecker:
     ]
 
     PII_PATTERNS = [
-        r"\b(?:plat(?:\s+nomor)?|nopol|nomor\s+polisi)\s+[a-z]{1,2}\s*\d{1,4}\s*[a-z]{1,3}\b",
+        r"\b(?:plat(?:\s+nomor)?|nopol|nomor\s+polisi)(?:\s+\w+){0,3}\s*[:\-]?\s*[a-z]{1,2}\s*[-]?\s*\d{2,4}(?:\s*[-]?\s*[a-z]{1,3})?\b",
+        r"\b(?:pajak\w*|cek|tunggakan|tagihan|stnk|plat|nopol)\b.*\b[a-z]{1,2}\s+\d{3,4}(?:\s+[a-z]{1,3})?\b",
         r"\bnomor\s+rangka\s+[a-z0-9]{5,}\b",
         r"\b(?:nik|ktp)(?:\s+saya)?\s*[:\-]?\s*\d{12,16}\b",
         r"\b(?:nama\s+pemilik|alamat\s+(?:ktp|rumah).*pemilik|no\.?\s*(?:hp|wa)\s+(?:pribadi|pemilik)|nomor\s+(?:hp|wa)\s+(?:pribadi|pemilik))\b",
@@ -70,6 +71,34 @@ class GuardrailChecker:
                     "atau merujuk pada ketentuan yang tidak ditemukan dalam dokumen resmi.",
                 )
         return True, None
+
+    VEHICLE_MODEL_RE = re.compile(
+        r"\b(vario|beat|scoopy|genio|pcx|adv|nmax|aerox|lexi|fazzio|filano|mio|vespa|supra|revo|cb150|cbr|ninja|klx|crf|"
+        r"avanza|xenia|brio|agya|ayla|calya|sigra|innova|fortuner|pajero|xpander|hr-?v|cr-?v|br-?v|jazz|yaris|rush|terios|ertiga|raize|rocky|civic|alphard|"
+        r"honda|yamaha|suzuki|toyota|daihatsu|mitsubishi|kawasaki)\b",
+        flags=re.IGNORECASE,
+    )
+
+    def check_missing_njkb_for_model(self, query: str) -> str | None:
+        """Deteksi pertanyaan nominal pajak untuk model kendaraan spesifik tanpa menyertakan NJKB agar LLM tidak mengarang nominal."""
+        low = query.lower().strip()
+        asks_amount = bool(re.search(r"\b(berapa|kisaran|biaya|tarif|nominal|harga)\b", low)) and bool(
+            re.search(r"\b(pajak\w*|pkb|tahunan|stnk)\b", low)
+        )
+        has_model = bool(self.VEHICLE_MODEL_RE.search(low))
+        has_njkb_value = bool(re.search(r"\b(njkb|rp\.?\s*\d+|\d+\s*(?:juta|jt))\b", low))
+        if asks_amount and has_model and not has_njkb_value:
+            return (
+                "Nominal pasti pajak tahunan untuk tipe kendaraan tertentu tidak tersedia secara langsung hanya dari nama model, "
+                "karena besarnya PKB bergantung pada **NJKB (Nilai Jual Kendaraan Bermotor)** sesuai kode tipe, kapasitas mesin (cc), "
+                "tahun pembuatan, dan urutan kepemilikan kendaraan.\n\n"
+                "**Rumus resmi di Jawa Timur (Perda Provinsi Jawa Timur No. 8 Tahun 2023):**\n"
+                "- Pokok PKB kepemilikan ke-1: **1,2% x NJKB x Koefisien Bobot**\n"
+                "- Opsen PKB: **66% x Pokok PKB** (total efektif sekitar **1,992% x NJKB**, belum termasuk SWDKLLJ Jasa Raharja)\n\n"
+                "Untuk menghitung estimasi secara tepat, silakan masukkan nilai NJKB kendaraan Anda pada menu **Kalkulator PKB & BBNKB**, "
+                "atau cek tagihan resmi langsung melalui portal **Info PKB Bapenda Jatim** (https://bapenda.jatimprov.go.id/info/pkb)."
+            )
+        return None
 
 
 class PKBToolRegistry:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -152,22 +153,48 @@ class RAGSystemPipeline:
         # Untuk pertanyaan layanan/regulasi aktif (non-historis), prioritaskan dokumen mutakhir (>=2020)
         # dan panduan resmi Bapenda agar Perda jadul 1969-2019 tidak menggeser aturan yang masih berlaku.
         if not plan.include_revoked:
+            wants_ppid = any(tok in query.lower() for tok in ("ppid", "informasi publik", "pengaduan", "keberatan informasi"))
+
             def _fresh_priority(item: dict[str, Any]) -> tuple[int, int, float]:
                 yr_str = str(item.get("year") or "")
                 yr = int(yr_str) if yr_str.isdigit() else 2024
                 is_modern = 1 if yr >= 2020 else 0
                 doc_type = str(item.get("doc_type") or "")
+                validity = str(item.get("validity_status") or "").lower()
+                doc_id_low = str(item.get("doc_id") or "").lower()
+                title_low = str(item.get("title") or "").lower()
+                is_news = doc_type in {"berita_bapenda", "berita"} or validity == "berlaku_periodik"
+                is_ppid = (not wants_ppid) and ("ppid" in doc_id_low or "ppid" in title_low or "informasi publik" in title_low)
                 if plan.category == "procedural":
-                    type_boost = 2 if doc_type in {"panduan_bapenda", "sop_bapenda"} else (1 if doc_type in {"perda_provinsi_jatim", "pergub_jatim"} else 0)
+                    if is_ppid:
+                        type_boost = -1
+                    elif doc_type in {"panduan_bapenda", "sop_bapenda"}:
+                        type_boost = 2
+                    elif doc_type in {"perda_provinsi_jatim", "pergub_jatim"}:
+                        type_boost = 1
+                    elif is_news:
+                        type_boost = -1
+                    else:
+                        type_boost = 0
                 else:
-                    type_boost = 1 if doc_type in {"perda_provinsi_jatim", "uu", "pp", "permendagri", "panduan_bapenda"} else 0
+                    if is_ppid:
+                        type_boost = -1
+                    elif doc_type in {"perda_provinsi_jatim", "uu", "pp", "permendagri", "panduan_bapenda"}:
+                        type_boost = 1
+                    elif is_news:
+                        type_boost = -1
+                    else:
+                        type_boost = 0
                 return (is_modern, type_boost, float(item.get("score", 0.0)))
 
             modern_only = [h for h in ranked if (str(h.get("year") or "").isdigit() and int(str(h.get("year"))) >= 2020) or str(h.get("year") or "") == "unknown"]
             pool = modern_only if len(modern_only) >= 2 else ranked
             ranked = sorted(pool, key=_fresh_priority, reverse=True)
 
-        return ranked[:k_each]
+        # Pada mode produksi ringkas (use_structured_schema=False), batasi output akhir tepat ke self.top_k
+        # agar model kecil/lokal hanya membaca 2 chunk paling presisi hasil reranker.
+        final_k = self.top_k if not self.use_structured_schema else k_each
+        return ranked[:final_k]
 
     def _parse_llm_response(
         self,
@@ -323,6 +350,21 @@ class RAGSystemPipeline:
                 )
                 return resp, tracer.to_dict()
 
+            missing_njkb_msg = self.guardrails.check_missing_njkb_for_model(query)
+            if missing_njkb_msg:
+                resp = RAGResponse(
+                    system_id=self.system_id,
+                    query=query,
+                    answer=missing_njkb_msg,
+                    citations=[],
+                    valid_time="Berlaku (Perda Provinsi Jawa Timur No. 8 Tahun 2023)",
+                    abstain=False,
+                    abstain_reason=None,
+                    schema_valid=True,
+                    trace_id=tracer.trace_id,
+                )
+                return resp, tracer.to_dict()
+
         # 2. Adaptive Query Planner (B4/B5/B6 / A6)
         if self.planner is not None:
             t0 = time.perf_counter()
@@ -369,6 +411,58 @@ class RAGSystemPipeline:
                 context_tokens=context_tokens,
                 budget_tokens=self.context_budget_tokens,
             )
+
+            # 3b. Jalur langsung bebas-halu untuk Panduan Resmi Bapenda (BBN, Bayar 1/5 Tahun, Mutasi, STNK Hilang, dll.)
+            if (
+                not self.use_structured_schema
+                and plan is not None
+                and plan.category == "procedural"
+                and retrieved
+                and not re.search(
+                    r"\b(denda|sanksi|bunga|telat|tengat|tenggat|tunggakan|berapa\s+rupiah|hitung|estimasi|tarif\s+progresif)\b",
+                    query.lower(),
+                )
+            ):
+                top_ch = retrieved[0]
+                top_doc_id = str(top_ch.get("doc_id") or "")
+                if top_doc_id.startswith("bapenda_guide_") and "ppid" not in top_doc_id.lower():
+                    same_doc_chunks = [c for c in retrieved if c.get("doc_id") == top_doc_id]
+                    same_doc_chunks.sort(key=lambda c: int(c.get("chunk_index", 0)))
+                    body_parts: list[str] = []
+                    for ch in same_doc_chunks[:2]:
+                        txt = str(ch.get("text") or "").strip()
+                        txt = re.sub(r"^\[[^\]]+\]\s*", "", txt).strip()
+                        if txt and txt not in body_parts:
+                            body_parts.append(txt)
+                    if body_parts:
+                        title = str(top_ch.get("title") or "Panduan Resmi Bapenda Jawa Timur").strip()
+                        clean_guide = f"**{title}**\n\n" + "\n\n".join(body_parts)
+                        cits = [
+                            Citation(
+                                chunk_id=c["chunk_id"],
+                                doc_id=c["doc_id"],
+                                title=c.get("title", ""),
+                                pasal_or_section=c.get("pasal") or c.get("heading_path") or "",
+                                validity_status=c.get("validity_status", "berlaku"),
+                                score=c.get("score"),
+                            )
+                            for c in same_doc_chunks[:2]
+                        ]
+                        resp = RAGResponse(
+                            system_id=self.system_id,
+                            query=query,
+                            answer=clean_guide,
+                            citations=cits,
+                            valid_time="Berlaku (Panduan Resmi Bapenda Jawa Timur)",
+                            abstain=False,
+                            abstain_reason=None,
+                            schema_valid=True,
+                            query_plan=plan,
+                            retrieved_chunk_ids=[c["chunk_id"] for c in retrieved],
+                            context_tokens=context_tokens,
+                            trace_id=tracer.trace_id,
+                        )
+                        return resp, tracer.to_dict()
 
         # 4. Tool Execution (B6 / A5)
         tool_results_str = "Tidak ada tool yang dipanggil."
