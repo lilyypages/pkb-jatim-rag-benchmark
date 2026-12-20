@@ -57,9 +57,10 @@ Dari hasil uji coba pada aplikasi lokal ([`configs/production_selected.yaml`](co
 
 ## 3. Ringkasan Rencana Perbaikan Prioritas
 
-| Prioritas | Komponen | Target Perbaikan |
-| :--- | :--- | :--- |
-| **1 (Kritis / Cepat)** | **Parser Output (`pipelines.py`)** | Bersihkan fence ```` ```json ```` & ekstrak teks `"answer"` meski `use_structured_schema: false`, agar UI tidak pernah menampilkan kode/JSON mentah. |
-| **2 (Tinggi)** | **Retrieval & Metadata** | Pisahkan/turunkan prioritas dokumen berita (`berlaku_periodik`) untuk query prosedural umum; naikkan `top_k` & uji `hybrid_rerank`. |
-| **3 (Tinggi)** | **Embedding** | Evaluasi & rebuild index menggunakan `BAAI/bge-m3` atau `intfloat/multilingual-e5-large` (uji apakah recall regulasi meningkat). |
-| **4 (Tinggi)** | **LLM (Update Qwen)** | Upgrade dari `qwen2.5:1.5b` ke `qwen2.5:3b` / `qwen2.5:7b` (di GPU/Docker GPU) atau gunakan API eksternal agar lebih cepat & bebas repetisi. |
+| Prioritas | Komponen | Target Perbaikan | Status |
+| :--- | :--- | :--- | :---: |
+| **1 (Kritis)** | **Parser Output (`pipelines.py`)** | Bersihkan fence ```` ```json ```` & ekstrak teks `"answer"` meski `use_structured_schema: false`, agar UI tidak pernah menampilkan kode/JSON mentah. | ✅ Selesai |
+| **2 (Tinggi)** | **Retrieval & Metadata (`query_planner.py`, `pipelines.py`, `production_selected.yaml`)** | Kecualikan & turunkan prioritas dokumen berita (`berlaku_periodik`) untuk query non-pemutihan; naikkan `top_k: 3 → 5` dan `context_budget_tokens: 900 → 1500`. | ✅ Selesai |
+| **3 (Sedang)** | **UI / UX (`app/streamlit_app.py`)** | Migrasi ke tampilan Streamlit minimalis bergaya ChatGPT (tanpa emot, trace/latensi disembunyikan di balik *Mode Pengembang*). | ✅ Selesai |
+| **4 (GPU Teman)** | **Embedding (`configs/retrieval_a2.yaml`)** | Uji upgrade dari `intfloat/multilingual-e5-small` ke `BAAI/bge-m3` atau `intfloat/multilingual-e5-large`, lalu rebuild index FAISS di GPU (`python -m src.retrieval.retriever_pipeline --variants heading_aware`). | ⏳ Menunggu GPU |
+| **5 (GPU Teman)** | **LLM (Update Qwen)** | Upgrade dari `qwen2.5:1.5b` ke `qwen2.5:3b` / `qwen2.5:7b` di GPU (`configs/production_selected.yaml` + `docker-compose.gpu.yml`) agar respons jauh lebih cepat & bebas repetisi. | ⏳ Menunggu GPU |
