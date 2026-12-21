@@ -13,7 +13,7 @@ Proyek ini membangun alur lengkap dari pengumpulan 308 dokumen resmi, eksperimen
 - **Arsitektur Sistem Terpilih (`B6` — Guarded Agentic RAG):** Memberikan keseimbangan terbaik antara ketepatan sitasi pasal, kemampuan menolak pertanyaan di luar cakupan (*abstain*), akurasi perhitungan pajak melalui tool deterministik (kalkulator PKB/BBNKB/Opsen 66%), serta ketahanan penuh terhadap seluruh kasus uji keamanan (*Red-Team*).
 - **Pengendalian Halusinasi pada LLM Lokal:** Menggabungkan filter metadata (memisahkan berita periodik & PPID dari panduan layanan), guardrail PII/injection, jalur panduan resmi Bapenda, dan kalkulator deterministik terbukti krusial untuk menjaga akurasi ketika dijalankan pada model open-weights berukuran kecil (`Qwen2.5`).
 
-*(Untuk rincian angka metrik lengkap setiap eksperimen, lihat **[docs/final_report/RINGKASAN_HASIL.md](docs/final_report/RINGKASAN_HASIL.md)** dan **[docs/final_report/LAPORAN_AKHIR.md](docs/final_report/LAPORAN_AKHIR.md)**).*
+*(Untuk rincian angka metrik lengkap setiap eksperimen, lihat **[docs/final_report/RINGKASAN_HASIL.md](docs/final_report/RINGKASAN_HASIL.md)** dan indeks **[docs/final_report/README.md](docs/final_report/README.md)**).*
 
 ---
 
@@ -93,15 +93,14 @@ pkb-jatim-rag-benchmark/
 ├── src/                      # Kode inti: ingestion, retrieval, rag, training, evaluation, observability
 ├── experiments/              # Runner Colab (.ipynb), skrip evaluasi, & hasil JSON/JSONL (runs/)
 ├── app/                      # Aplikasi Web Streamlit, backend FastAPI, & trace log
-├── docs/                     # Indeks & seluruh dokumen Markdown (laporan, hasil, audit, panduan, slide, ADR)
+├── docs/                     # Indeks & seluruh dokumen Markdown (laporan, hasil, audit, panduan, ADR)
 └── tests/                    # Unit test otomatis (pytest)
 ```
 
-Seluruh dokumentasi lengkap terindeks di **[docs/README.md](docs/README.md)**, dikelompokkan dalam 5 folder (`adr/`, `final_report/`, `guides/`, `audit/`, `presentation/`):
-- **[docs/final_report/LAPORAN_AKHIR.md](docs/final_report/LAPORAN_AKHIR.md)** & **[RINGKASAN_HASIL.md](docs/final_report/RINGKASAN_HASIL.md)** — Laporan BAB 1–6 & tabel angka benchmark
+Seluruh dokumentasi lengkap terindeks di **[docs/README.md](docs/README.md)**, dikelompokkan dalam 4 folder (`adr/`, `final_report/`, `guides/`, `audit/`):
+- **[docs/final_report/RINGKASAN_HASIL.md](docs/final_report/RINGKASAN_HASIL.md)** & **[docs/final_report/README.md](docs/final_report/README.md)** — Ringkasan angka benchmark & laporan per tahap (1–7)
 - **[docs/audit/LOG_REVISI_DAN_PERUBAHAN.md](docs/audit/LOG_REVISI_DAN_PERUBAHAN.md)** — Kronologi revisi & audit Tahap 7
 - **[docs/guides/PANDUAN_DOCKER_DAN_TIM.md](docs/guides/PANDUAN_DOCKER_DAN_TIM.md)** — Panduan clone, Docker, & upgrade GPU
-- **[docs/presentation/MATERI_SLIDE_PRESENTASI.md](docs/presentation/MATERI_SLIDE_PRESENTASI.md)** & **[PANDUAN_TANYA_JAWAB_DOSEN.md](docs/presentation/PANDUAN_TANYA_JAWAB_DOSEN.md)** — Slide presentasi & Q&A dosen
 
 ---
 

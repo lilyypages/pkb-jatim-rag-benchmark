@@ -1,24 +1,21 @@
 # Indeks Dokumentasi Proyek (`docs/`)
 
-Seluruh dokumentasi dikelompokkan ke dalam 5 subfolder agar mudah dicari dan root repositori tetap bersih:
+Seluruh dokumentasi dikelompokkan ke dalam 4 subfolder agar mudah dicari dan root repositori tetap bersih:
 
 ```text
 docs/
 ├── README.md                  # Indeks dokumentasi ini
-├── NLP_IR.pdf                 # Brief & rubrik tugas
 ├── annotation_guidelines.md   # Pedoman anotasi benchmark
 ├── ethics_and_licensing.md    # Etika & lisensi korpus publik
 ├── adr/                       # Architecture Decision Records (001–003)
-├── final_report/              # Laporan akhir (BAB 1–6), ringkasan hasil, & laporan tahap 1–7
+├── final_report/              # Ringkasan hasil & laporan rinci tahap 1–7
 ├── guides/                    # Panduan tim, Docker (CPU/GPU), & upgrade laptop GPU
-├── audit/                     # Log revisi Tahap 7, audit sistem, & hasil uji coba (UAT)
-└── presentation/              # Draf 11 slide presentasi & panduan Q&A dosen
+└── audit/                     # Log revisi Tahap 7, audit sistem, & hasil uji coba (UAT)
 ```
 
 ---
 
 ## 1. Laporan & Ringkasan Hasil (`docs/final_report/`)
-- **[LAPORAN_AKHIR.md](final_report/LAPORAN_AKHIR.md)** — Laporan akhir lengkap BAB 1 hingga BAB 6.
 - **[RINGKASAN_HASIL.md](final_report/RINGKASAN_HASIL.md)** — Status 7 tahap penelitian & tabel ringkas hasil benchmark **B0–B6**, **A1**, dan **A2**.
 - **[final_report/README.md](final_report/README.md)** — Indeks laporan rinci per tahap (`tahap_1` s.d. `tahap_7`).
 
@@ -32,11 +29,7 @@ docs/
 - **[AUDIT_DAN_CATATAN_REVISI.md](audit/AUDIT_DAN_CATATAN_REVISI.md)** — Audit teknis per komponen (Embedding, Retrieval, LLM, Parser, UI) dan status tindak lanjutnya.
 - **[hasil_ujicoba.md](audit/hasil_ujicoba.md)** — Catatan mentah uji coba (UAT) awal aplikasi.
 
-## 4. Presentasi & Q&A Dosen (`docs/presentation/`)
-- **[MATERI_SLIDE_PRESENTASI.md](presentation/MATERI_SLIDE_PRESENTASI.md)** — Draf 11 slide presentasi + daftar pertanyaan demo.
-- **[PANDUAN_TANYA_JAWAB_DOSEN.md](presentation/PANDUAN_TANYA_JAWAB_DOSEN.md)** — 19 pertanyaan Q&A teknis dosen & rubrik `NLP_IR.pdf` beserta jawaban terverifikasi.
-
-## 5. Lokasi Bukti Hasil Eksperimen Mentah (`experiments/runs/`)
+## 4. Lokasi Bukti Hasil Eksperimen Mentah (`experiments/runs/`)
 - **Hasil Tahap 4 (`dev.jsonl`, 50 query — B0–B6 & A1–A7, 45 file):** [`../experiments/runs/dev/`](../experiments/runs/dev/)
 - **Hasil Tahap 6 (`test_locked.jsonl`, 80 query + Red-Team + Pareto):** [`../experiments/runs/test/`](../experiments/runs/test/)
 - **Hasil Repeatability 3×:** [`../experiments/runs/repeatability/`](../experiments/runs/repeatability/)
