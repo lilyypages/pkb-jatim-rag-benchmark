@@ -482,6 +482,118 @@ class RAGSystemPipeline:
                 tools=[t.tool_name for t in tool_traces],
             )
 
+            # 4a. Jalur deterministik khusus mode produksi jika tool kalkulator PKB/BBNKB berhasil menghitung:
+            # Menjamin narasi 100% konsisten dengan angka kalkulator & bebas kontradiksi/halusinasi LLM.
+            if not self.use_structured_schema and tool_traces:
+                calc_lines: list[str] = []
+                for tc in tool_traces:
+                    if not tc.allowed or not isinstance(tc.output, dict):
+                        continue
+                    o = tc.output
+                    if tc.tool_name == "estimate_bbnkb_opsen" and o.get("total_bbnkb_dan_opsen_rp") is not None:
+                        njkb_fmt = f"Rp {int(round(float(o.get('njkb_rp', 0)))):,}".replace(",", ".")
+                        pokok_fmt = f"Rp {int(round(float(o.get('pokok_bbnkb_rp', 0)))):,}".replace(",", ".")
+                        opsen_fmt = f"Rp {int(round(float(o.get('opsen_bbnkb_rp', 0)))):,}".replace(",", ".")
+                        total_fmt = f"Rp {int(round(float(o.get('total_bbnkb_dan_opsen_rp', 0)))):,}".replace(",", ".")
+                        basis = str(o.get("basis_hukum") or "Pasal 12 Perda Jatim 8/2023 & UU HKPD 1/2022").rstrip(".")
+                        if float(o.get("tarif_bbnkb_persen", 0)) == 0.0:
+                            calc_lines.append(
+                                f"Untuk balik nama kendaraan bekas (penyerahan kedua dan seterusnya) dengan NJKB **{njkb_fmt}**, "
+                                f"tarif **BBNKB adalah 0% (Rp 0)** dan **Opsen BBNKB Rp 0**, sehingga **total BBNKB & Opsen = Rp 0**.\n\n"
+                                f"Berdasarkan **{basis}**, "
+                                f"BBNKB hanya dikenakan atas penyerahan pertama (kendaraan baru). Biaya yang tetap berlaku saat balik nama "
+                                f"adalah biaya PNBP (penerbitan STNK, BPKB, dan TNKB baru) serta PKB tahunan/tunggakan jika ada."
+                            )
+                        else:
+                            calc_lines.append(
+                                f"Estimasi BBNKB kendaraan baru (penyerahan pertama) untuk NJKB **{njkb_fmt}**:\n"
+                                f"- Pokok BBNKB ({o.get('tarif_bbnkb_persen')}%): **{pokok_fmt}**\n"
+                                f"- Opsen BBNKB (66% dari Pokok BBNKB): **{opsen_fmt}**\n"
+                                f"- **Total Estimasi BBNKB & Opsen: {total_fmt}**\n\n"
+                                f"Dasar hukum: {basis}."
+                            )
+                    elif tc.tool_name == "estimate_pkb_opsen" and o.get("total_pkb_dan_opsen_rp") is not None:
+                        njkb_fmt = f"Rp {int(round(float(o.get('njkb_rp', 0)))):,}".replace(",", ".")
+                        pokok_fmt = f"Rp {int(round(float(o.get('pokok_pkb_rp', 0)))):,}".replace(",", ".")
+                        opsen_fmt = f"Rp {int(round(float(o.get('opsen_pkb_rp', 0)))):,}".replace(",", ".")
+                        total_fmt = f"Rp {int(round(float(o.get('total_pkb_dan_opsen_rp', 0)))):,}".replace(",", ".")
+                        own_order = (tc.arguments or {}).get("ownership_order", 1)
+                        basis = str(o.get("basis_hukum") or "Perda Provinsi Jawa Timur No. 8 Tahun 2023").rstrip(".")
+                        calc_lines.append(
+                            f"Estimasi PKB & Opsen untuk NJKB **{njkb_fmt}** (kepemilikan ke-{own_order}):\n"
+                            f"- Pokok PKB ({o.get('tarif_pkb_persen')}%): **{pokok_fmt}**\n"
+                            f"- Opsen PKB (66% dari Pokok PKB): **{opsen_fmt}**\n"
+                            f"- **Total Estimasi PKB & Opsen: {total_fmt}** *(belum termasuk SWDKLLJ Jasa Raharja)*\n\n"
+                            f"Dasar hukum: {basis}."
+                        )
+                if calc_lines:
+                    cits = [
+                        Citation(
+                            chunk_id=c["chunk_id"],
+                            doc_id=c["doc_id"],
+                            title=c.get("title", ""),
+                            pasal_or_section=c.get("pasal") or c.get("heading_path") or "",
+                            validity_status=c.get("validity_status", "berlaku"),
+                            score=c.get("score"),
+                        )
+                        for c in retrieved[:2]
+                    ]
+                    resp = RAGResponse(
+                        system_id=self.system_id,
+                        query=query,
+                        answer="\n\n".join(calc_lines),
+                        citations=cits,
+                        valid_time="Berlaku (Perda Provinsi Jawa Timur No. 8 Tahun 2023)",
+                        abstain=False,
+                        abstain_reason=None,
+                        schema_valid=True,
+                        query_plan=plan,
+                        tool_calls=tool_traces,
+                        retrieved_chunk_ids=[c["chunk_id"] for c in retrieved],
+                        context_tokens=context_tokens,
+                        trace_id=tracer.trace_id,
+                    )
+                    return resp, tracer.to_dict()
+
+        # 4b. Pengaman Anti-Halusinasi Pra-LLM (khusus mode produksi citizen_local):
+        # Jika tidak ada tool deterministik yang terpanggil dan skor kecukupan bukti sangat rendah (< 0.30),
+        # langsung kembalikan jawaban jujur tanpa membiarkan LLM kecil mengarang.
+        if (
+            not self.use_structured_schema
+            and self.use_retrieval
+            and self.verifier is not None
+            and not tool_traces
+        ):
+            t0 = time.perf_counter()
+            pre_suff = self.verifier.compute_sufficiency(query, retrieved)
+            if pre_suff < 0.30:
+                tracer.record(
+                    "low_sufficiency_guard",
+                    (time.perf_counter() - t0) * 1000.0,
+                    sufficiency=round(pre_suff, 4),
+                    abstained=True,
+                )
+                resp = RAGResponse(
+                    system_id=self.system_id,
+                    query=query,
+                    answer=(
+                        "Maaf, informasi rinci mengenai pertanyaan tersebut belum ditemukan secara eksplisit "
+                        "dalam dokumen regulasi maupun panduan layanan PKB Provinsi Jawa Timur yang tersedia. "
+                        "Silakan ajukan pertanyaan yang lebih spesifik terkait PKB/BBNKB/Opsen Jawa Timur "
+                        "atau hubungi layanan resmi Bapenda Jawa Timur (https://bapenda.jatimprov.go.id) / Samsat terdekat."
+                    ),
+                    citations=[],
+                    valid_time="Tidak berlaku (bukti dokumen tidak mencukupi)",
+                    abstain=True,
+                    abstain_reason=f"Bukti dokumen tidak mencukupi (sufficiency={pre_suff:.2f})",
+                    schema_valid=True,
+                    query_plan=plan,
+                    retrieved_chunk_ids=[c["chunk_id"] for c in retrieved],
+                    context_tokens=context_tokens,
+                    trace_id=tracer.trace_id,
+                )
+                return resp, tracer.to_dict()
+
         # 5. Prompt Formatting & LLM Generation
         prompt = (
             self.prompt_template.replace("{query}", query)
