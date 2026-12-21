@@ -344,13 +344,13 @@ def render_calculator_page(state: AppState) -> None:
                 bobot=float(bobot),
                 wheels=int(wheels),
                 cylinder_cc=int(cc),
-                is_public_transport=bool(is_public),
+                vehicle_category="angkutan_umum" if is_public else "pribadi",
             )
             st.markdown(
                 f"""
                 <div class="tool-card">
                   <div class="tool-card-title">Hasil Estimasi PKB &amp; Opsen 66%</div>
-                  Dasar Pengenaan (DP PKB): <strong>{fmt_rp(out.get('dp_pkb_rp'))}</strong><br/>
+                  Dasar Pengenaan (DP PKB): <strong>{fmt_rp(out.get('dasar_pengenaan_rp'))}</strong><br/>
                   Pokok PKB ({out.get('tarif_pkb_persen')}%): <strong>{fmt_rp(out.get('pokok_pkb_rp'))}</strong><br/>
                   Opsen PKB (66% dari Pokok PKB): <strong>{fmt_rp(out.get('opsen_pkb_rp'))}</strong><br/>
                   Total Estimasi: <strong>{fmt_rp(out.get('total_pkb_dan_opsen_rp'))}</strong>
@@ -373,7 +373,7 @@ def render_calculator_page(state: AppState) -> None:
         if submitted_b:
             out = state.tools.estimate_bbnkb_opsen(
                 njkb=float(njkb_b),
-                is_first_hand=penyerahan.startswith("Kendaraan Baru"),
+                penyerahan_ke=1 if penyerahan.startswith("Kendaraan Baru") else 2,
             )
             st.markdown(
                 f"""
